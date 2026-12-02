@@ -8,3 +8,5 @@ __pycache__
 *.log
 *.zip
 .git
+_to_delete
+.claude
