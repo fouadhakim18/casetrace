@@ -159,6 +159,13 @@ data/               Local user uploads and SQLite (ignored)
 
 `docker compose up --build` is provided as an alternative after configuring `.env`. The exposed port is bound to localhost. The image recipe and CI workflow are supplied; see `docs/RESULTS.md` for whether they were actually executed. No public deployment or CI pass is implied by including these files.
 
+## Déploiement AWS
+
+A public demo (`CASETRACE_PUBLIC_DEMO=1`: no uploads, no model calls) runs on Amazon ECS Express Mode (Fargate),
+described with AWS CDK in [`infra/`](infra/README.md). `bash infra/deploy.sh` builds the image, deploys the stack
+and prints the HTTPS URL; `bash infra/destroy.sh` removes everything that costs money. Prerequisites, created
+resources and costs are in [`infra/README.md`](infra/README.md).
+
 ## Limits and security boundaries
 
 - Local single-user prototype: no authentication, tenancy, encryption at rest, OCR or production job queue. Do not expose it publicly as-is.
