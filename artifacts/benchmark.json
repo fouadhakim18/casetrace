@@ -1,0 +1,1169 @@
+{
+ "generated_at": "2026-11-16T09:02:11.962781+00:00",
+ "benchmark": {
+  "seed": 2026,
+  "size": 200,
+  "dev": 40,
+  "test": 160
+ },
+ "protocol": {
+  "objective": "Check the dossier for contradictions between documents, arithmetic errors, duplicate invoices, announced attachments that are missing and impossible chronologies. Cite exact source passages.",
+  "matching": "A finding matches a labelled anomaly when kind is equal and it cites one of the documents involved (kind only for missing_information). One-to-one matching; unmatched findings are false positives.",
+  "splits": "dev = dossiers D000-D039 (prompts and rules were written against these). test = D040-D199, held out. Half of test uses wording family B, which never appears in dev.",
+  "confidence": "95% bootstrap interval over dossiers (1000 resamples) on micro-F1."
+ },
+ "models": {
+  "no-model": {
+   "offline": {
+    "test": {
+     "runs": 160,
+     "completed": 160,
+     "failed": 0,
+     "precision": 0.9806,
+     "recall": 0.5489,
+     "f1": 0.7038,
+     "f1_ci95": [
+      0.6212,
+      0.7789
+     ],
+     "per_kind": {
+      "contradiction": {
+       "precision": 0.875,
+       "recall": 0.4375,
+       "f1": 0.5833,
+       "support": 32
+      },
+      "arithmetic": {
+       "precision": 1.0,
+       "recall": 0.5435,
+       "f1": 0.7042,
+       "support": 46
+      },
+      "duplicate": {
+       "precision": 1.0,
+       "recall": 0.5833,
+       "f1": 0.7368,
+       "support": 48
+      },
+      "missing_information": {
+       "precision": 1.0,
+       "recall": 0.6154,
+       "f1": 0.7619,
+       "support": 26
+      },
+      "timeline": {
+       "precision": 1.0,
+       "recall": 0.5625,
+       "f1": 0.72,
+       "support": 32
+      }
+     },
+     "by_language": {
+      "en": {
+       "precision": 0.9574,
+       "recall": 0.5357,
+       "f1": 0.687
+      },
+      "fr": {
+       "precision": 1.0,
+       "recall": 0.56,
+       "f1": 0.7179
+      }
+     },
+     "detection_recall": 0.5543,
+     "exact_dossiers": 0.6625,
+     "clean_dossier_false_alarm_rate": 0.0208,
+     "false_positives_per_dossier_by_trap": {
+      "invoice_discount": 0.031,
+      "labelled_copy": 0.0,
+      "name_abbreviation": 0.0,
+      "no_trap": 0.019,
+      "vat_rounding": 0.0
+     },
+     "quote_valid_rate": 1.0,
+     "mean_calls": 0.0,
+     "mean_tokens": 0,
+     "mean_seconds": 0.0
+    },
+    "dev": {
+     "runs": 40,
+     "completed": 40,
+     "failed": 0,
+     "precision": 1.0,
+     "recall": 0.9348,
+     "f1": 0.9663,
+     "f1_ci95": [
+      0.9247,
+      1.0
+     ],
+     "per_kind": {
+      "contradiction": {
+       "precision": 1.0,
+       "recall": 0.75,
+       "f1": 0.8571,
+       "support": 12
+      },
+      "arithmetic": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 8
+      },
+      "duplicate": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 9
+      },
+      "missing_information": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 7
+      },
+      "timeline": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 10
+      }
+     },
+     "by_language": {
+      "en": {
+       "precision": 1.0,
+       "recall": 0.9048,
+       "f1": 0.95
+      },
+      "fr": {
+       "precision": 1.0,
+       "recall": 0.96,
+       "f1": 0.9796
+      }
+     },
+     "detection_recall": 1.0,
+     "exact_dossiers": 0.925,
+     "clean_dossier_false_alarm_rate": 0.0,
+     "false_positives_per_dossier_by_trap": {
+      "invoice_discount": 0.0,
+      "labelled_copy": 0.0,
+      "name_abbreviation": 0.0,
+      "no_trap": 0.0,
+      "vat_rounding": 0.0
+     },
+     "quote_valid_rate": 1.0,
+     "mean_calls": 0.0,
+     "mean_tokens": 0,
+     "mean_seconds": 0.0
+    },
+    "test_seen_wording": {
+     "runs": 86,
+     "completed": 86,
+     "failed": 0,
+     "precision": 0.9806,
+     "recall": 0.9712,
+     "f1": 0.9758,
+     "f1_ci95": [
+      0.9543,
+      0.995
+     ],
+     "per_kind": {
+      "contradiction": {
+       "precision": 0.875,
+       "recall": 0.8235,
+       "f1": 0.8485,
+       "support": 17
+      },
+      "arithmetic": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 25
+      },
+      "duplicate": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 28
+      },
+      "missing_information": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 16
+      },
+      "timeline": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 18
+      }
+     },
+     "by_language": {
+      "en": {
+       "precision": 0.9574,
+       "recall": 0.9574,
+       "f1": 0.9574
+      },
+      "fr": {
+       "precision": 1.0,
+       "recall": 0.9825,
+       "f1": 0.9912
+      }
+     },
+     "detection_recall": 0.9808,
+     "exact_dossiers": 0.9419,
+     "clean_dossier_false_alarm_rate": 0.0435,
+     "false_positives_per_dossier_by_trap": {
+      "invoice_discount": 0.056,
+      "labelled_copy": 0.0,
+      "name_abbreviation": 0.0,
+      "no_trap": 0.033,
+      "vat_rounding": 0.0
+     },
+     "quote_valid_rate": 1.0,
+     "mean_calls": 0.0,
+     "mean_tokens": 0,
+     "mean_seconds": 0.0
+    },
+    "test_unseen_wording": {
+     "runs": 74,
+     "completed": 74,
+     "failed": 0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "f1_ci95": [
+      0.0,
+      0.0
+     ],
+     "per_kind": {
+      "contradiction": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 15
+      },
+      "arithmetic": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 21
+      },
+      "duplicate": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 20
+      },
+      "missing_information": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 10
+      },
+      "timeline": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 14
+      }
+     },
+     "by_language": {
+      "en": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0
+      },
+      "fr": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0
+      }
+     },
+     "detection_recall": 0.0,
+     "exact_dossiers": 0.3378,
+     "clean_dossier_false_alarm_rate": 0.0,
+     "false_positives_per_dossier_by_trap": {
+      "invoice_discount": 0.0,
+      "labelled_copy": 0.0,
+      "name_abbreviation": 0.0,
+      "no_trap": 0.0,
+      "vat_rounding": 0.0
+     },
+     "quote_valid_rate": 0.0,
+     "mean_calls": 0.0,
+     "mean_tokens": 0,
+     "mean_seconds": 0.0
+    }
+   },
+   "oracle": {
+    "test": {
+     "runs": 160,
+     "completed": 160,
+     "failed": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "f1_ci95": [
+      1.0,
+      1.0
+     ],
+     "per_kind": {
+      "contradiction": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 32
+      },
+      "arithmetic": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 46
+      },
+      "duplicate": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 48
+      },
+      "missing_information": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 26
+      },
+      "timeline": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 32
+      }
+     },
+     "by_language": {
+      "en": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0
+      },
+      "fr": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0
+      }
+     },
+     "detection_recall": 1.0,
+     "exact_dossiers": 1.0,
+     "clean_dossier_false_alarm_rate": 0.0,
+     "false_positives_per_dossier_by_trap": {
+      "invoice_discount": 0.0,
+      "labelled_copy": 0.0,
+      "name_abbreviation": 0.0,
+      "no_trap": 0.0,
+      "vat_rounding": 0.0
+     },
+     "quote_valid_rate": 1.0,
+     "mean_calls": 0.0,
+     "mean_tokens": 0,
+     "mean_seconds": 0.0
+    },
+    "dev": {
+     "runs": 40,
+     "completed": 40,
+     "failed": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "f1_ci95": [
+      1.0,
+      1.0
+     ],
+     "per_kind": {
+      "contradiction": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 12
+      },
+      "arithmetic": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 8
+      },
+      "duplicate": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 9
+      },
+      "missing_information": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 7
+      },
+      "timeline": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 10
+      }
+     },
+     "by_language": {
+      "en": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0
+      },
+      "fr": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0
+      }
+     },
+     "detection_recall": 1.0,
+     "exact_dossiers": 1.0,
+     "clean_dossier_false_alarm_rate": 0.0,
+     "false_positives_per_dossier_by_trap": {
+      "invoice_discount": 0.0,
+      "labelled_copy": 0.0,
+      "name_abbreviation": 0.0,
+      "no_trap": 0.0,
+      "vat_rounding": 0.0
+     },
+     "quote_valid_rate": 1.0,
+     "mean_calls": 0.0,
+     "mean_tokens": 0,
+     "mean_seconds": 0.0
+    },
+    "test_seen_wording": {
+     "runs": 86,
+     "completed": 86,
+     "failed": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "f1_ci95": [
+      1.0,
+      1.0
+     ],
+     "per_kind": {
+      "contradiction": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 17
+      },
+      "arithmetic": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 25
+      },
+      "duplicate": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 28
+      },
+      "missing_information": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 16
+      },
+      "timeline": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 18
+      }
+     },
+     "by_language": {
+      "en": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0
+      },
+      "fr": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0
+      }
+     },
+     "detection_recall": 1.0,
+     "exact_dossiers": 1.0,
+     "clean_dossier_false_alarm_rate": 0.0,
+     "false_positives_per_dossier_by_trap": {
+      "invoice_discount": 0.0,
+      "labelled_copy": 0.0,
+      "name_abbreviation": 0.0,
+      "no_trap": 0.0,
+      "vat_rounding": 0.0
+     },
+     "quote_valid_rate": 1.0,
+     "mean_calls": 0.0,
+     "mean_tokens": 0,
+     "mean_seconds": 0.0
+    },
+    "test_unseen_wording": {
+     "runs": 74,
+     "completed": 74,
+     "failed": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "f1_ci95": [
+      1.0,
+      1.0
+     ],
+     "per_kind": {
+      "contradiction": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 15
+      },
+      "arithmetic": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 21
+      },
+      "duplicate": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 20
+      },
+      "missing_information": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 10
+      },
+      "timeline": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 14
+      }
+     },
+     "by_language": {
+      "en": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0
+      },
+      "fr": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0
+      }
+     },
+     "detection_recall": 1.0,
+     "exact_dossiers": 1.0,
+     "clean_dossier_false_alarm_rate": 0.0,
+     "false_positives_per_dossier_by_trap": {
+      "invoice_discount": 0.0,
+      "labelled_copy": 0.0,
+      "name_abbreviation": 0.0,
+      "no_trap": 0.0,
+      "vat_rounding": 0.0
+     },
+     "quote_valid_rate": 1.0,
+     "mean_calls": 0.0,
+     "mean_tokens": 0,
+     "mean_seconds": 0.0
+    }
+   }
+  },
+  "openai_gpt-oss-120b": {
+   "baseline": {
+    "test": {
+     "runs": 34,
+     "completed": 34,
+     "failed": 0,
+     "precision": 0.7188,
+     "recall": 0.7188,
+     "f1": 0.7188,
+     "f1_ci95": [
+      0.6,
+      0.8434
+     ],
+     "per_kind": {
+      "contradiction": {
+       "precision": 0.4444,
+       "recall": 1.0,
+       "f1": 0.6154,
+       "support": 4
+      },
+      "arithmetic": {
+       "precision": 0.7,
+       "recall": 0.5833,
+       "f1": 0.6364,
+       "support": 12
+      },
+      "duplicate": {
+       "precision": 1.0,
+       "recall": 0.75,
+       "f1": 0.8571,
+       "support": 4
+      },
+      "missing_information": {
+       "precision": 0.5,
+       "recall": 0.25,
+       "f1": 0.3333,
+       "support": 4
+      },
+      "timeline": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 8
+      }
+     },
+     "by_language": {
+      "en": {
+       "precision": 0.7143,
+       "recall": 0.7143,
+       "f1": 0.7143
+      },
+      "fr": {
+       "precision": 0.7222,
+       "recall": 0.7222,
+       "f1": 0.7222
+      }
+     },
+     "detection_recall": 0.8438,
+     "exact_dossiers": 0.6176,
+     "clean_dossier_false_alarm_rate": 0.1538,
+     "false_positives_per_dossier_by_trap": {
+      "invoice_discount": 0.25,
+      "labelled_copy": 0.182,
+      "name_abbreviation": 0.5,
+      "no_trap": 0.167,
+      "vat_rounding": 0.5
+     },
+     "quote_valid_rate": 1.0,
+     "mean_calls": 1.0,
+     "mean_tokens": 3493,
+     "mean_seconds": 5.14
+    },
+    "dev": {
+     "runs": 4,
+     "completed": 4,
+     "failed": 0,
+     "precision": 0.5714,
+     "recall": 0.8,
+     "f1": 0.6667,
+     "f1_ci95": [
+      0.4,
+      1.0
+     ],
+     "per_kind": {
+      "contradiction": {
+       "precision": 0.3333,
+       "recall": 0.5,
+       "f1": 0.4,
+       "support": 2
+      },
+      "arithmetic": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 2
+      },
+      "duplicate": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0
+      },
+      "missing_information": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 1
+      },
+      "timeline": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0
+      }
+     },
+     "by_language": {
+      "en": {
+       "precision": 0.4,
+       "recall": 0.6667,
+       "f1": 0.5
+      },
+      "fr": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0
+      }
+     },
+     "detection_recall": 0.8,
+     "exact_dossiers": 0.5,
+     "clean_dossier_false_alarm_rate": 0.0,
+     "false_positives_per_dossier_by_trap": {
+      "invoice_discount": 0.0,
+      "labelled_copy": 1.0,
+      "name_abbreviation": 0.0,
+      "no_trap": 2.0,
+      "vat_rounding": 0.0
+     },
+     "quote_valid_rate": 1.0,
+     "mean_calls": 1.0,
+     "mean_tokens": 3759,
+     "mean_seconds": 4.28
+    },
+    "test_seen_wording": {
+     "runs": 15,
+     "completed": 15,
+     "failed": 0,
+     "precision": 0.7059,
+     "recall": 0.7059,
+     "f1": 0.7059,
+     "f1_ci95": [
+      0.5333,
+      0.8696
+     ],
+     "per_kind": {
+      "contradiction": {
+       "precision": 0.5,
+       "recall": 1.0,
+       "f1": 0.6667,
+       "support": 2
+      },
+      "arithmetic": {
+       "precision": 0.6,
+       "recall": 0.5,
+       "f1": 0.5455,
+       "support": 6
+      },
+      "duplicate": {
+       "precision": 1.0,
+       "recall": 0.5,
+       "f1": 0.6667,
+       "support": 2
+      },
+      "missing_information": {
+       "precision": 0.5,
+       "recall": 0.5,
+       "f1": 0.5,
+       "support": 2
+      },
+      "timeline": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 5
+      }
+     },
+     "by_language": {
+      "en": {
+       "precision": 0.6667,
+       "recall": 0.5714,
+       "f1": 0.6154
+      },
+      "fr": {
+       "precision": 0.7273,
+       "recall": 0.8,
+       "f1": 0.7619
+      }
+     },
+     "detection_recall": 0.8235,
+     "exact_dossiers": 0.6,
+     "clean_dossier_false_alarm_rate": 0.25,
+     "false_positives_per_dossier_by_trap": {
+      "invoice_discount": 0.333,
+      "labelled_copy": 0.333,
+      "name_abbreviation": 0.75,
+      "no_trap": 0.0,
+      "vat_rounding": 0.667
+     },
+     "quote_valid_rate": 1.0,
+     "mean_calls": 1.0,
+     "mean_tokens": 3651,
+     "mean_seconds": 5.32
+    },
+    "test_unseen_wording": {
+     "runs": 19,
+     "completed": 19,
+     "failed": 0,
+     "precision": 0.7333,
+     "recall": 0.7333,
+     "f1": 0.7333,
+     "f1_ci95": [
+      0.5294,
+      0.8824
+     ],
+     "per_kind": {
+      "contradiction": {
+       "precision": 0.4,
+       "recall": 1.0,
+       "f1": 0.5714,
+       "support": 2
+      },
+      "arithmetic": {
+       "precision": 0.8,
+       "recall": 0.6667,
+       "f1": 0.7273,
+       "support": 6
+      },
+      "duplicate": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 2
+      },
+      "missing_information": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 2
+      },
+      "timeline": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 3
+      }
+     },
+     "by_language": {
+      "en": {
+       "precision": 0.75,
+       "recall": 0.8571,
+       "f1": 0.8
+      },
+      "fr": {
+       "precision": 0.7143,
+       "recall": 0.625,
+       "f1": 0.6667
+      }
+     },
+     "detection_recall": 0.8667,
+     "exact_dossiers": 0.6316,
+     "clean_dossier_false_alarm_rate": 0.1111,
+     "false_positives_per_dossier_by_trap": {
+      "invoice_discount": 0.0,
+      "labelled_copy": 0.0,
+      "name_abbreviation": 0.333,
+      "no_trap": 0.25,
+      "vat_rounding": 0.333
+     },
+     "quote_valid_rate": 1.0,
+     "mean_calls": 1.0,
+     "mean_tokens": 3368,
+     "mean_seconds": 5.0
+    }
+   },
+   "hybrid": {
+    "test": {
+     "runs": 22,
+     "completed": 22,
+     "failed": 0,
+     "precision": 0.95,
+     "recall": 1.0,
+     "f1": 0.9744,
+     "f1_ci95": [
+      0.9268,
+      1.0
+     ],
+     "per_kind": {
+      "contradiction": {
+       "precision": 0.75,
+       "recall": 1.0,
+       "f1": 0.8571,
+       "support": 3
+      },
+      "arithmetic": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 5
+      },
+      "duplicate": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 2
+      },
+      "missing_information": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 3
+      },
+      "timeline": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 6
+      }
+     },
+     "by_language": {
+      "en": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0
+      },
+      "fr": {
+       "precision": 0.9167,
+       "recall": 1.0,
+       "f1": 0.9565
+      }
+     },
+     "detection_recall": 1.0,
+     "exact_dossiers": 0.9545,
+     "clean_dossier_false_alarm_rate": 0.0,
+     "false_positives_per_dossier_by_trap": {
+      "invoice_discount": 0.0,
+      "labelled_copy": 0.0,
+      "name_abbreviation": 0.0,
+      "no_trap": 0.0,
+      "vat_rounding": 0.25
+     },
+     "quote_valid_rate": 1.0,
+     "mean_calls": 2.18,
+     "mean_tokens": 8609,
+     "mean_seconds": 12.08
+    },
+    "dev": {
+     "runs": 4,
+     "completed": 4,
+     "failed": 0,
+     "precision": 1.0,
+     "recall": 0.8,
+     "f1": 0.8889,
+     "f1_ci95": [
+      0.6667,
+      1.0
+     ],
+     "per_kind": {
+      "contradiction": {
+       "precision": 1.0,
+       "recall": 0.5,
+       "f1": 0.6667,
+       "support": 2
+      },
+      "arithmetic": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 2
+      },
+      "duplicate": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0
+      },
+      "missing_information": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 1
+      },
+      "timeline": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 0
+      }
+     },
+     "by_language": {
+      "en": {
+       "precision": 1.0,
+       "recall": 0.6667,
+       "f1": 0.8
+      },
+      "fr": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0
+      }
+     },
+     "detection_recall": 0.8,
+     "exact_dossiers": 0.75,
+     "clean_dossier_false_alarm_rate": 0.0,
+     "false_positives_per_dossier_by_trap": {
+      "invoice_discount": 0.0,
+      "labelled_copy": 0.0,
+      "name_abbreviation": 0.0,
+      "no_trap": 0.0,
+      "vat_rounding": 0.0
+     },
+     "quote_valid_rate": 1.0,
+     "mean_calls": 2.0,
+     "mean_tokens": 7704,
+     "mean_seconds": 11.44
+    },
+    "test_seen_wording": {
+     "runs": 9,
+     "completed": 9,
+     "failed": 0,
+     "precision": 0.9,
+     "recall": 1.0,
+     "f1": 0.9474,
+     "f1_ci95": [
+      0.8696,
+      1.0
+     ],
+     "per_kind": {
+      "contradiction": {
+       "precision": 0.5,
+       "recall": 1.0,
+       "f1": 0.6667,
+       "support": 1
+      },
+      "arithmetic": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 2
+      },
+      "duplicate": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 1
+      },
+      "missing_information": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 2
+      },
+      "timeline": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 3
+      }
+     },
+     "by_language": {
+      "en": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0
+      },
+      "fr": {
+       "precision": 0.8571,
+       "recall": 1.0,
+       "f1": 0.9231
+      }
+     },
+     "detection_recall": 1.0,
+     "exact_dossiers": 0.8889,
+     "clean_dossier_false_alarm_rate": 0.0,
+     "false_positives_per_dossier_by_trap": {
+      "invoice_discount": 0.0,
+      "labelled_copy": 0.0,
+      "name_abbreviation": 0.0,
+      "no_trap": 0.0,
+      "vat_rounding": 0.5
+     },
+     "quote_valid_rate": 1.0,
+     "mean_calls": 2.22,
+     "mean_tokens": 9206,
+     "mean_seconds": 12.59
+    },
+    "test_unseen_wording": {
+     "runs": 13,
+     "completed": 13,
+     "failed": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "f1_ci95": [
+      1.0,
+      1.0
+     ],
+     "per_kind": {
+      "contradiction": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 2
+      },
+      "arithmetic": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 3
+      },
+      "duplicate": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 1
+      },
+      "missing_information": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 1
+      },
+      "timeline": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "support": 3
+      }
+     },
+     "by_language": {
+      "en": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0
+      },
+      "fr": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0
+      }
+     },
+     "detection_recall": 1.0,
+     "exact_dossiers": 1.0,
+     "clean_dossier_false_alarm_rate": 0.0,
+     "false_positives_per_dossier_by_trap": {
+      "invoice_discount": 0.0,
+      "labelled_copy": 0.0,
+      "name_abbreviation": 0.0,
+      "no_trap": 0.0,
+      "vat_rounding": 0.0
+     },
+     "quote_valid_rate": 1.0,
+     "mean_calls": 2.15,
+     "mean_tokens": 8195,
+     "mean_seconds": 11.72
+    }
+   }
+  }
+ },
+ "retrieval": {
+  "fusion": {
+   "queries": 614,
+   "recall_at_1": 0.513,
+   "recall_at_3": 0.9674,
+   "mrr": 0.7359
+  },
+  "bm25": {
+   "queries": 614,
+   "recall_at_1": 0.627,
+   "recall_at_3": 0.9886,
+   "mrr": 0.8022
+  },
+  "lexical": {
+   "queries": 614,
+   "recall_at_1": 0.4593,
+   "recall_at_3": 0.9251,
+   "mrr": 0.6935
+  }
+ }
+}

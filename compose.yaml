@@ -2,7 +2,7 @@ services:
   casetrace:
     build: .
     ports:
-      - "127.0.0.1:8768:8768"
+      - "127.0.0.1:8768:7860"
     env_file: .env
     environment:
       CASETRACE_DATA_DIR: /app/data

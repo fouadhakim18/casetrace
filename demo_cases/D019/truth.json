@@ -1,0 +1,211 @@
+{
+ "id": "D019",
+ "index": 19,
+ "split": "dev",
+ "lang": "en",
+ "scenario": "storm",
+ "template": "seen",
+ "title": "Storm damage · Laura Chevalier · SIN-2026-60744",
+ "documents": [
+  "01_declaration.pdf",
+  "02_expert_report.pdf",
+  "03_estimate.pdf",
+  "04_invoice.pdf"
+ ],
+ "anomalies": [
+  {
+   "kind": "arithmetic",
+   "subtype": "vat",
+   "documents": [
+    "03_estimate.pdf"
+   ],
+   "description": "The vat of the estimate is off by 306.00 EUR."
+  },
+  {
+   "kind": "contradiction",
+   "subtype": "location",
+   "documents": [
+    "01_declaration.pdf",
+    "02_expert_report.pdf"
+   ],
+   "description": "Declaration places the damage \"on the main roof\", the expert report \"on the conservatory\"."
+  }
+ ],
+ "traps": [],
+ "retrieval_queries": [
+  {
+   "query": "incident date stated by the policyholder and amount claimed",
+   "expected_file": "01_declaration.pdf"
+  },
+  {
+   "query": "date of the expert visit and on-site observations",
+   "expected_file": "02_expert_report.pdf"
+  },
+  {
+   "query": "total amount of the repair estimate and validity period",
+   "expected_file": "03_estimate.pdf"
+  },
+  {
+   "query": "invoice number, total including VAT and payment due date",
+   "expected_file": "04_invoice.pdf"
+  }
+ ],
+ "oracle_facts": {
+  "01_declaration.pdf": {
+   "doc_type": "declaration",
+   "policy_number": {
+    "value": "POL-635187",
+    "quote": "POL-635187"
+   },
+   "incident_date": {
+    "value": "2026-01-31",
+    "quote": "31 January 2026"
+   },
+   "document_date": {
+    "value": "2026-02-04",
+    "quote": "4 February 2026"
+   },
+   "claimed_amount": {
+    "value": "1241.90",
+    "quote": "€1,241.90"
+   },
+   "incident_location": {
+    "value": "on the main roof",
+    "quote": "on the main roof"
+   },
+   "required_documents": [
+    {
+     "value": "estimate",
+     "quote": "the repair estimate"
+    },
+    {
+     "value": "invoice",
+     "quote": "the invoice for the works"
+    },
+    {
+     "value": "expert_report",
+     "quote": "the expert report"
+    }
+   ]
+  },
+  "02_expert_report.pdf": {
+   "doc_type": "expert_report",
+   "policy_number": {
+    "value": "POL-635187",
+    "quote": "POL-635187"
+   },
+   "incident_date": {
+    "value": "2026-01-31",
+    "quote": "31 January 2026"
+   },
+   "inspection_date": {
+    "value": "2026-02-10",
+    "quote": "10 February 2026"
+   },
+   "document_date": {
+    "value": "2026-02-12",
+    "quote": "12 February 2026"
+   },
+   "incident_location": {
+    "value": "on the conservatory",
+    "quote": "on the conservatory"
+   }
+  },
+  "03_estimate.pdf": {
+   "doc_type": "estimate",
+   "is_copy": false,
+   "policy_number": {
+    "value": "POL-635187",
+    "quote": "POL-635187"
+   },
+   "document_date": {
+    "value": "2026-02-09",
+    "quote": "2026-02-09"
+   },
+   "line_items": [
+    {
+     "label": "Batten replacement",
+     "amount": "359.00"
+    },
+    {
+     "label": "Temporary tarpaulin cover",
+     "amount": "256.50"
+    },
+    {
+     "label": "Debris removal",
+     "amount": "156.00"
+    },
+    {
+     "label": "Gutter repair",
+     "amount": "357.50"
+    }
+   ],
+   "subtotal": {
+    "value": "1129.00",
+    "quote": "1129.00 EUR"
+   },
+   "vat_rate": {
+    "value": "10",
+    "quote": "VAT (10%)"
+   },
+   "vat_amount": {
+    "value": "-193.10",
+    "quote": "-193.10 EUR"
+   },
+   "total": {
+    "value": "935.90",
+    "quote": "935.90 EUR"
+   }
+  },
+  "04_invoice.pdf": {
+   "doc_type": "invoice",
+   "is_copy": false,
+   "policy_number": {
+    "value": "POL-635187",
+    "quote": "POL-635187"
+   },
+   "document_date": {
+    "value": "2026-03-01",
+    "quote": "2026-03-01"
+   },
+   "line_items": [
+    {
+     "label": "Batten replacement",
+     "amount": "359.00"
+    },
+    {
+     "label": "Temporary tarpaulin cover",
+     "amount": "256.50"
+    },
+    {
+     "label": "Debris removal",
+     "amount": "156.00"
+    },
+    {
+     "label": "Gutter repair",
+     "amount": "357.50"
+    }
+   ],
+   "subtotal": {
+    "value": "1129.00",
+    "quote": "€1,129.00"
+   },
+   "vat_rate": {
+    "value": "10",
+    "quote": "VAT (10%)"
+   },
+   "vat_amount": {
+    "value": "112.90",
+    "quote": "€112.90"
+   },
+   "total": {
+    "value": "1241.90",
+    "quote": "€1,241.90"
+   },
+   "invoice_number": {
+    "value": "FA-2026-4508",
+    "quote": "Invoice no. FA-2026-4508"
+   }
+  }
+ }
+}

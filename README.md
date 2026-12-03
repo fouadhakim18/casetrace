@@ -1,184 +1,139 @@
+---
+title: CaseTrace
+emoji: 🗂️
+colorFrom: blue
+colorTo: yellow
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # CaseTrace
 
-**Evidence-linked document investigation with an investigator, a verifier and human review.**
+**Find the inconsistencies in a claim dossier, and show each one on the page it comes from.**
 
-Author: **MAROC Abdelhakim Fouad** · October 2026
+Author: **MAROC Abdelhakim Fouad** · v2, November 2026
 
-CaseTrace turns a small dossier of text-based PDFs into a structured consistency report. An investigator can retrieve passages, open a source page and calculate amounts or date differences. A separate verifier challenges the findings against the original pages. Every final finding remains inspectable and requires human judgment.
+CaseTrace reads the documents of an insurance-claim dossier (declaration, expert report, estimate, invoice…), in
+French or English, and reports contradictions, arithmetic errors, duplicate invoices, missing attachments and
+impossible chronologies. Every finding links to the exact passage, highlighted on the PDF page. A person makes the
+final decision; CaseTrace never declares fraud or decides coverage.
 
-The demonstration uses **fictional insurance dossiers**. It is a software/research prototype, not a fraud detector or an automated claims decision system.
+The project is also an experiment: **when does an agent pay for itself?** It compares five ways of doing the same
+job on a 200-dossier benchmark, with their cost.
 
-## What works
+| Method | Model calls | Idea |
+|---|---:|---|
+| **Hybrid** | 2 | the model *reads* (facts + exact quotes), code *computes* (dates, sums, duplicates), the model *reviews* each candidate |
+| Hybrid without review | 1 | ablation |
+| Hybrid without code checks | 2 | ablation: the model compares the facts itself |
+| Agents | 3–6 | investigator with tools (search, read page, calculate), then a verifier, one revision |
+| Single-pass RAG | 1 | top passages, one answer |
+| Rules only | 0 | regex extraction + the same code checks; needs no key |
 
-- Local web workspace: upload documents, select dossiers, inspect pages and quoted passages.
-- FastAPI API, SQLite persistence, background investigation and cancellation.
-- LangGraph workflow with **two LLM roles**, explicit allowlisted tool actions and at most one semantic revision.
-- Page-preserving RAG with FAISS. Default vectors are **local lexical vectors**, not neural embeddings. Optional Gemini semantic embeddings are implemented separately.
-- Pydantic report validation, exact-quote checks and per-finding verifier assessments.
-- Persisted agent actions, structured responses, model/token usage and human review notes.
-- JSON, Markdown and PDF exports.
-- Three modes: agent workflow, single-pass RAG baseline and an explicitly labelled deterministic offline template demo.
-- Nine synthetic PDFs, expected categories, eight retrieval queries, executable tests and saved real Gemini outputs.
+## Results
 
-## Run locally
+Measured numbers live in [`docs/RESULTS.md`](docs/RESULTS.md), generated from `artifacts/benchmark.json`, and in the
+**Benchmark** tab of the interface. Nothing in this README is typed by hand from memory: if a method has not been
+run, the results file says so.
 
-Python **3.12** is the tested version. No Node build step is needed.
+What is already measured without any model (160 held-out dossiers):
 
-For an immediate **recorded demonstration**, open `CaseTrace_Demo.html` in a normal browser. It is self-contained, includes real saved outputs and source documents, and makes no model calls. The banner explicitly distinguishes it from the live application. Failed current attempts remain visible; an available older success is labelled historical in its trace.
+- **Regex rules break on new wording.** The rules-only pipeline scores F1 0.98 on documents worded like the ones it
+  was written for and 0.00 on documents worded differently (0.70 overall). This is the case for using a language
+  model to read.
+- **Fusing rankers did not help.** BM25 alone ranks the right document first for 62.7% of queries, against 51.3% for
+  BM25 fused with TF-IDF vectors, so BM25 is the default.
+- **Labels and checks agree.** Feeding the generator's own facts to the code checks reproduces all 184 planted
+  problems of the test split with no false alarm. This validates the answer key, not a method.
 
-### Windows / PowerShell
+## The benchmark
 
-```powershell
-python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
-```
+`python scripts/generate_benchmark.py` writes 200 fictional dossiers (about 1,000 PDFs) from a fixed seed.
 
-Edit `.env` locally and fill `GEMINI_API_KEY`. **Credentials belong only in the ignored local configuration file.** If `.env` already exists, keep it rather than copying over it.
+- Each dossier is first consistent; 0 to 3 problems are then planted in individual documents, so the answer key is
+  known by construction (5 kinds, 11 subtypes).
+- Harmless look-alikes test for false alarms: a labelled invoice copy, a one-cent VAT rounding, an abbreviated
+  name, a commercial discount. Documents also carry distractor dates and amounts.
+- **Split.** D000–D039 are the development set: prompts and rules were written against them. D040–D199 are held
+  out. Half of the held-out dossiers use a second wording family (other titles, labels and sentence structure) that
+  never appears in development.
+- **Scoring.** A finding matches a planted problem when the kind is equal and it cites one of the documents
+  involved. Precision, recall and F1 are micro-averaged with a bootstrap interval; cost is calls and tokens per
+  dossier.
 
-```powershell
-.venv\Scripts\python.exe run.py
-```
+Limits, stated plainly: the documents are generated from templates, not real claims; PDFs are text-based (no OCR);
+one model per run; the wording families were written by the same author.
 
-Open **http://127.0.0.1:8768**. On subsequent launches, double-click `start.cmd`.
+## Run it
 
-To preload the saved evaluation runs into the live workspace without making API calls:
+Python 3.10+ (3.12 tested). No Node build step.
 
-```powershell
-.venv\Scripts\python.exe scripts/import_recorded_runs.py
-```
+**Windows:** double-click `setup.cmd`, copy `.env.example` to `.env` and add a key, then `start.cmd`.
 
-### Linux / macOS
+**Linux / macOS:**
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
-python run.py
+cp .env.example .env          # add a key: Groq, Mistral, Gemini, or point to a local Ollama
+python scripts/generate_benchmark.py
+python run.py                 # http://127.0.0.1:8768
 ```
 
-Click **Load synthetic cases**, choose a dossier, then choose a mode. Live calls require the consent checkbox. The key stays on the backend.
+In the interface: **Load sample dossiers**, pick one, choose a method, **Investigate**. Click a quoted passage to
+see it highlighted on the page. Without a key, "Rules only" still works.
 
-Without a key, use **Offline template demo**. This mode only checks explicit `field: value` patterns and does not run LLM agents or answer arbitrary questions.
+### Evaluate
 
-## Model options
-
-### Gemini API — exercised with real calls
-
-```dotenv
-CASETRACE_PROVIDER=gemini
-CASETRACE_MODEL=gemini-2.5-flash
-GEMINI_API_KEY=your_local_key
-CASETRACE_EMBEDDINGS=local
-CASETRACE_MAX_CALLS=8
+```bash
+python scripts/test.py                               # unit and API tests (no model call)
+python scripts/evaluate.py                           # no-model baselines + retrieval, free
+python scripts/evaluate.py --live --split demo       # 8 sample dossiers, also recorded for replay
+python scripts/evaluate.py --live                    # full held-out split, every method
+python scripts/make_report.py                        # docs/RESULTS.md + figures
 ```
 
-The application does not activate billing. An API key's own billing and quota settings govern usage; this application cannot guarantee that any arbitrary key has a free tier. HTTP 429 ends the run with a recorded error. It does not retry indefinitely or switch providers. Default token/call limits bound a run, not a monetary account budget.
+Runs are resumable (finished dossiers are skipped, failed ones retried) and model answers are cached on disk, so
+re-scoring costs nothing. A full run is roughly 1,600 model calls: use a provider whose free tier allows it
+(see `.env.example`), or `--limit N` for an evenly spaced subset.
 
-To try semantic retrieval, set `CASETRACE_EMBEDDINGS=gemini`. Document chunks and queries then go to `gemini-embedding-001`. Embedding requests are additional to the displayed chat-model call counter, are batched and are not included in chat-token totals. Local lexical retrieval keeps indexing on the machine. See the evaluation artifact for which configuration was actually measured.
+### Provider behaviour
 
-### Local OpenAI-compatible endpoint — configurable, not claimed as locally tested
+Any OpenAI-compatible endpoint works. On HTTP 429 or 5xx the client waits for the delay the API asks for and
+retries (3 times by default); an optional second endpoint takes over if the first stays down, and the switch is
+written in the run's trace. Strict JSON schema is used when the endpoint accepts it, JSON mode with local
+validation otherwise. Keys never reach the browser.
 
-With an installed local server such as Ollama and a downloaded compatible model:
+### Public demo (Hugging Face Space)
 
-```dotenv
-CASETRACE_PROVIDER=compatible
-CASETRACE_BASE_URL=http://127.0.0.1:11434/v1
-CASETRACE_MODEL=your_installed_model_name
-CASETRACE_API_KEY=
-CASETRACE_EMBEDDINGS=local
-```
+The repository is a ready Docker Space. Set the variable `CASETRACE_PUBLIC_DEMO=1`: uploads and model calls are
+disabled, visitors can run "Rules only" and open the recorded runs saved by `evaluate.py --split demo`.
 
-The server/model must support chat completions, JSON output and JSON-schema response formatting. Hardware, speed, memory use and tool reliability depend on the selected model. Restart CaseTrace after changing `.env`.
+### Déploiement AWS
 
-## Verification and saved results
+The same public demo runs on Amazon ECS Express Mode (Fargate), described with AWS CDK in [`infra/`](infra/README.md).
+`bash infra/deploy.sh` builds the image, deploys the stack and prints the HTTPS URL; `bash infra/destroy.sh`
+removes everything that costs money. Prerequisites, created resources and costs are in
+[`infra/README.md`](infra/README.md).
 
-```powershell
-.venv\Scripts\python.exe scripts/test.py --junitxml=artifacts/tests.xml
-.venv\Scripts\python.exe scripts/evaluate.py
-```
-
-The test runner preloads FAISS before pytest output capture, addressing a native DLL initialization issue encountered with this Windows/Anaconda environment. The tests use deterministic fakes rather than paid model calls.
-
-To run actual Gemini experiments:
-
-```powershell
-.venv\Scripts\python.exe scripts/evaluate.py --live
-# Or one bounded experiment:
-.venv\Scripts\python.exe scripts/evaluate.py --live --case 02_conflicting --mode agents
-```
-
-**Live evaluation sends only the bundled synthetic cases.** Results, failures, traces, document hashes, token counts and elapsed times are written to [`artifacts/evaluation.json`](artifacts/evaluation.json). Current experiments are in `runs`; previous attempts retained since the history mechanism was added are in `development_history`. Initial exploratory development attempts were not all retained. The dataset was used during development: this is a smoke benchmark, **not a held-out scientific evaluation**.
-
-- [`docs/RESULTS.md`](docs/RESULTS.md): measured summary, generated from the artifact.
-- [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md): architecture, experimental protocol and limitations.
-- [`docs/DEMO.md`](docs/DEMO.md): demonstration workflow and design rationale.
-- [`docs/DEMARRAGE_FR.md`](docs/DEMARRAGE_FR.md): French getting-started guide.
-
-On the paired synthetic example, the verifier adds an audit step and consumes additional calls and tokens without improving category coverage. The recorded results do not establish an accuracy advantage over single-pass RAG.
-
-## Architecture
-
-```mermaid
-flowchart LR
-    U[Local browser] --> API[FastAPI]
-    API --> DB[(SQLite: cases and traces)]
-    API --> PDF[PDF/text extraction]
-    PDF --> IDX[Page chunks + FAISS]
-    IDX --> I[Investigator]
-    I --> T[Search / read page / calculate]
-    T --> I
-    I --> V[Verifier + quote checks]
-    V -->|at most one revision| I2[Report revision]
-    I2 --> V2[Second verification]
-    V --> H[Human review]
-    V2 --> H
-    H --> E[PDF / Markdown / JSON]
-```
-
-The tool protocol is **application-level JSON actions**, not a claim that native provider function-calling APIs are used. Roles are sequential instances of the same configured model, not independently trained systems. The graph performs at most three investigator tool actions. A model-call budget additionally bounds schema repair and verification.
-
-## Repository map
+## Code map
 
 ```text
-casetrace/          API, graph, model adapter, schemas, storage, retrieval
-static/             Browser UI (no external frontend dependencies)
-demo_cases/         Nine reproducible fictional PDFs + expected labels
-scripts/            Dataset generation, evaluation, tests, packaging
-tests/              Unit and API integration tests
-artifacts/          Measured results and verification outputs
-docs/               Technical report, results and demonstration guide
-data/               Local user uploads and SQLite (ignored)
-.env                Local secret configuration (ignored)
+casetrace/
+  workflows/     hybrid.py · agents.py · baseline.py (LangGraph graphs) · common.py (prompts)
+  rules.py       deterministic checks on extracted facts; date and amount parsing (FR/EN)
+  heuristics.py  regex fact extraction (the no-model baseline)
+  provider.py    retries, fallback, cache, structured output
+  retrieval.py   BM25, TF-IDF vectors in FAISS, rank fusion
+  documents.py   PDF parsing, exact-quote validation, page rendering, quote location
+  bench/         generator.py · dataset.py · scoring.py
+  app.py         FastAPI API        store.py  SQLite persistence
+static/          interface (plain JS, no dependency)
+scripts/         generate_benchmark.py · evaluate.py · make_report.py · test.py
+demo_cases/      8 sample dossiers with their answer keys
+docs/            TECHNICAL_REPORT.md · RESULTS.md · DEMARRAGE_FR.md
 ```
 
-`requirements.txt` specifies compatible ranges. `requirements-lock.txt` records the exact packages in the tested Python environment. The lock is an environment snapshot; Docker/Linux compatibility is not established merely by this Windows snapshot.
-
-## Docker and CI
-
-`docker compose up --build` is provided as an alternative after configuring `.env`. The exposed port is bound to localhost. The image recipe and CI workflow are supplied; see `docs/RESULTS.md` for whether they were actually executed. No public deployment or CI pass is implied by including these files.
-
-## Déploiement AWS
-
-A public demo (`CASETRACE_PUBLIC_DEMO=1`: no uploads, no model calls) runs on Amazon ECS Express Mode (Fargate),
-described with AWS CDK in [`infra/`](infra/README.md). `bash infra/deploy.sh` builds the image, deploys the stack
-and prints the HTTPS URL; `bash infra/destroy.sh` removes everything that costs money. Prerequisites, created
-resources and costs are in [`infra/README.md`](infra/README.md).
-
-## Limits and security boundaries
-
-- Local single-user prototype: no authentication, tenancy, encryption at rest, OCR or production job queue. Do not expose it publicly as-is.
-- Stored reports and events include source excerpts. API consent covers transmission to the configured model. Use synthetic/public data until appropriate handling requirements are established.
-- Document prompts are treated as untrusted input. Tools do not execute shell commands, SQL from the model, arbitrary network requests or document instructions. These measures reduce exposure; they do not prove immunity to prompt injection.
-- Quote matching checks normalized substring presence, **not whether a conclusion follows logically**. A verifier can agree with an incorrect interpretation; human review remains necessary.
-- Cancellation prevents subsequent steps but cannot retract an in-flight API request. Restarted queued/running jobs are marked interrupted.
-- At most 12 documents per dossier, 5 MiB per file, 40 pages per PDF and 500,000 extracted characters per dossier. These are application limits, not a hardened hostile-upload security boundary.
-- No PDF text means no analysis: scanned images require separate OCR.
-
-## References
-
-- [Gemini OpenAI-compatible API and structured output](https://ai.google.dev/gemini-api/docs/openai)
-- [LangGraph documentation](https://docs.langchain.com/oss/python/langgraph/overview)
-- [FAISS](https://github.com/facebookresearch/faiss)
-- [FastAPI](https://fastapi.tiangolo.com/)
+More detail on design choices and limitations: [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md).
+License: MIT.

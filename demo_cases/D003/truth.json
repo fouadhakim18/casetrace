@@ -1,0 +1,222 @@
+{
+ "id": "D003",
+ "index": 3,
+ "split": "dev",
+ "lang": "fr",
+ "scenario": "glass",
+ "template": "seen",
+ "title": "Bris de glace · Élise Moreau · SIN-2026-37551",
+ "documents": [
+  "01_declaration.pdf",
+  "02_rapport_expertise.pdf",
+  "03_devis.pdf",
+  "04_facture.pdf"
+ ],
+ "anomalies": [
+  {
+   "kind": "contradiction",
+   "subtype": "incident_date",
+   "documents": [
+    "01_declaration.pdf",
+    "02_rapport_expertise.pdf"
+   ],
+   "description": "Declaration says the incident happened on 2026-02-21, the expert report says 2026-02-25."
+  },
+  {
+   "kind": "arithmetic",
+   "subtype": "total",
+   "documents": [
+    "04_facture.pdf"
+   ],
+   "description": "The total of the invoice is off by 278.00 EUR."
+  }
+ ],
+ "traps": [
+  "name_abbreviation",
+  "vat_rounding"
+ ],
+ "retrieval_queries": [
+  {
+   "query": "date du sinistre déclarée par l'assuré et montant demandé",
+   "expected_file": "01_declaration.pdf"
+  },
+  {
+   "query": "date de la visite de l'expert et constatations sur place",
+   "expected_file": "02_rapport_expertise.pdf"
+  },
+  {
+   "query": "montant total du devis de réparation et durée de validité",
+   "expected_file": "03_devis.pdf"
+  },
+  {
+   "query": "numéro de facture, total TTC et date limite de règlement",
+   "expected_file": "04_facture.pdf"
+  }
+ ],
+ "oracle_facts": {
+  "01_declaration.pdf": {
+   "doc_type": "declaration",
+   "policy_number": {
+    "value": "POL-437425",
+    "quote": "POL-437425"
+   },
+   "incident_date": {
+    "value": "2026-02-21",
+    "quote": "2026-02-21"
+   },
+   "document_date": {
+    "value": "2026-02-25",
+    "quote": "2026-02-25"
+   },
+   "claimed_amount": {
+    "value": "1691.01",
+    "quote": "1 691,01 €"
+   },
+   "incident_location": {
+    "value": "sur la baie vitrée du séjour",
+    "quote": "sur la baie vitrée du séjour"
+   },
+   "required_documents": [
+    {
+     "value": "estimate",
+     "quote": "le devis de réparation"
+    },
+    {
+     "value": "invoice",
+     "quote": "la facture des travaux"
+    },
+    {
+     "value": "expert_report",
+     "quote": "le rapport d'expertise"
+    }
+   ]
+  },
+  "02_rapport_expertise.pdf": {
+   "doc_type": "expert_report",
+   "policy_number": {
+    "value": "POL-437425",
+    "quote": "POL-437425"
+   },
+   "incident_date": {
+    "value": "2026-02-25",
+    "quote": "2026-02-25"
+   },
+   "inspection_date": {
+    "value": "2026-03-02",
+    "quote": "2026-03-02"
+   },
+   "document_date": {
+    "value": "2026-03-04",
+    "quote": "2026-03-04"
+   },
+   "incident_location": {
+    "value": "sur la baie vitrée du séjour",
+    "quote": "sur la baie vitrée du séjour"
+   }
+  },
+  "03_devis.pdf": {
+   "doc_type": "estimate",
+   "is_copy": false,
+   "policy_number": {
+    "value": "POL-437425",
+    "quote": "POL-437425"
+   },
+   "document_date": {
+    "value": "2026-03-04",
+    "quote": "04/03/2026"
+   },
+   "line_items": [
+    {
+     "label": "Dépose du vitrage endommagé",
+     "amount": "131.00"
+    },
+    {
+     "label": "Pose et calfeutrement",
+     "amount": "271.50"
+    },
+    {
+     "label": "Réglage de la menuiserie",
+     "amount": "118.50"
+    },
+    {
+     "label": "Mise en sécurité provisoire",
+     "amount": "221.50"
+    },
+    {
+     "label": "Fourniture du double vitrage",
+     "amount": "435.00"
+    }
+   ],
+   "subtotal": {
+    "value": "1177.50",
+    "quote": "1177.50 EUR"
+   },
+   "vat_rate": {
+    "value": "20",
+    "quote": "TVA (20 %)"
+   },
+   "vat_amount": {
+    "value": "235.50",
+    "quote": "235.50 EUR"
+   },
+   "total": {
+    "value": "1413.00",
+    "quote": "1413.00 EUR"
+   }
+  },
+  "04_facture.pdf": {
+   "doc_type": "invoice",
+   "is_copy": false,
+   "policy_number": {
+    "value": "POL-437425",
+    "quote": "POL-437425"
+   },
+   "document_date": {
+    "value": "2026-03-26",
+    "quote": "2026-03-26"
+   },
+   "line_items": [
+    {
+     "label": "Dépose du vitrage endommagé",
+     "amount": "131.00"
+    },
+    {
+     "label": "Pose et calfeutrement",
+     "amount": "271.50"
+    },
+    {
+     "label": "Réglage de la menuiserie",
+     "amount": "118.50"
+    },
+    {
+     "label": "Mise en sécurité provisoire",
+     "amount": "221.50"
+    },
+    {
+     "label": "Fourniture du double vitrage",
+     "amount": "435.00"
+    }
+   ],
+   "subtotal": {
+    "value": "1177.50",
+    "quote": "1 177,50 €"
+   },
+   "vat_rate": {
+    "value": "20",
+    "quote": "TVA (20 %)"
+   },
+   "vat_amount": {
+    "value": "235.51",
+    "quote": "235,51 €"
+   },
+   "total": {
+    "value": "1691.01",
+    "quote": "1 691,01 €"
+   },
+   "invoice_number": {
+    "value": "FA-2026-4440",
+    "quote": "Facture n° FA-2026-4440"
+   }
+  }
+ }
+}

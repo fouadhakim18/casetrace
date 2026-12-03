@@ -1,0 +1,274 @@
+{
+ "id": "D071",
+ "index": 71,
+ "split": "test",
+ "lang": "fr",
+ "scenario": "glass",
+ "template": "unseen",
+ "title": "Bris de glace · Mathieu Renard · SIN-2026-11355",
+ "documents": [
+  "01_declaration.pdf",
+  "02_rapport_expertise.pdf",
+  "03_devis.pdf",
+  "04_facture.pdf",
+  "05_facture_2.pdf"
+ ],
+ "anomalies": [
+  {
+   "kind": "arithmetic",
+   "subtype": "vat",
+   "documents": [
+    "03_devis.pdf"
+   ],
+   "description": "The vat of the estimate is off by 322.00 EUR."
+  },
+  {
+   "kind": "duplicate",
+   "subtype": "second_invoice",
+   "documents": [
+    "04_facture.pdf",
+    "05_facture_2.pdf"
+   ],
+   "description": "Invoice number FA-2026-2266 is billed on two different dates without any copy label."
+  }
+ ],
+ "traps": [],
+ "retrieval_queries": [
+  {
+   "query": "date du sinistre déclarée par l'assuré et montant demandé",
+   "expected_file": "01_declaration.pdf"
+  },
+  {
+   "query": "date de la visite de l'expert et constatations sur place",
+   "expected_file": "02_rapport_expertise.pdf"
+  },
+  {
+   "query": "montant total du devis de réparation et durée de validité",
+   "expected_file": "03_devis.pdf"
+  },
+  {
+   "query": "numéro de facture, total TTC et date limite de règlement",
+   "expected_file": "04_facture.pdf"
+  }
+ ],
+ "oracle_facts": {
+  "01_declaration.pdf": {
+   "doc_type": "declaration",
+   "policy_number": {
+    "value": "POL-747708",
+    "quote": "POL-747708"
+   },
+   "incident_date": {
+    "value": "2026-03-30",
+    "quote": "2026-03-30"
+   },
+   "document_date": {
+    "value": "2026-04-03",
+    "quote": "2026-04-03"
+   },
+   "claimed_amount": {
+    "value": "1390.20",
+    "quote": "1 390,20 €"
+   },
+   "incident_location": {
+    "value": "sur la vitrine du rez-de-chaussée",
+    "quote": "sur la vitrine du rez-de-chaussée"
+   },
+   "required_documents": [
+    {
+     "value": "estimate",
+     "quote": "devis de l'artisan"
+    },
+    {
+     "value": "invoice",
+     "quote": "facture acquittée"
+    },
+    {
+     "value": "expert_report",
+     "quote": "compte rendu de l'expert"
+    }
+   ]
+  },
+  "02_rapport_expertise.pdf": {
+   "doc_type": "expert_report",
+   "policy_number": {
+    "value": "POL-747708",
+    "quote": "POL-747708"
+   },
+   "incident_date": {
+    "value": "2026-03-30",
+    "quote": "2026-03-30"
+   },
+   "inspection_date": {
+    "value": "2026-04-09",
+    "quote": "2026-04-09"
+   },
+   "document_date": {
+    "value": "2026-04-11",
+    "quote": "2026-04-11"
+   },
+   "incident_location": {
+    "value": "sur la vitrine du rez-de-chaussée",
+    "quote": "sur la vitrine du rez-de-chaussée"
+   }
+  },
+  "03_devis.pdf": {
+   "doc_type": "estimate",
+   "is_copy": false,
+   "policy_number": {
+    "value": "POL-747708",
+    "quote": "POL-747708"
+   },
+   "document_date": {
+    "value": "2026-04-07",
+    "quote": "2026-04-07"
+   },
+   "line_items": [
+    {
+     "label": "Mise en sécurité provisoire",
+     "amount": "129.00"
+    },
+    {
+     "label": "Dépose du vitrage endommagé",
+     "amount": "136.00"
+    },
+    {
+     "label": "Pose et calfeutrement",
+     "amount": "210.50"
+    },
+    {
+     "label": "Réglage de la menuiserie",
+     "amount": "163.00"
+    },
+    {
+     "label": "Fourniture du double vitrage",
+     "amount": "520.00"
+    }
+   ],
+   "subtotal": {
+    "value": "1158.50",
+    "quote": "1158.50 EUR"
+   },
+   "vat_rate": {
+    "value": "20",
+    "quote": "Taxe sur la valeur ajoutée à 20 %"
+   },
+   "vat_amount": {
+    "value": "-90.30",
+    "quote": "-90.30 EUR"
+   },
+   "total": {
+    "value": "1068.20",
+    "quote": "1068.20 EUR"
+   }
+  },
+  "04_facture.pdf": {
+   "doc_type": "invoice",
+   "is_copy": false,
+   "policy_number": {
+    "value": "POL-747708",
+    "quote": "POL-747708"
+   },
+   "document_date": {
+    "value": "2026-04-28",
+    "quote": "28/04/2026"
+   },
+   "line_items": [
+    {
+     "label": "Mise en sécurité provisoire",
+     "amount": "129.00"
+    },
+    {
+     "label": "Dépose du vitrage endommagé",
+     "amount": "136.00"
+    },
+    {
+     "label": "Pose et calfeutrement",
+     "amount": "210.50"
+    },
+    {
+     "label": "Réglage de la menuiserie",
+     "amount": "163.00"
+    },
+    {
+     "label": "Fourniture du double vitrage",
+     "amount": "520.00"
+    }
+   ],
+   "subtotal": {
+    "value": "1158.50",
+    "quote": "1 158,50 €"
+   },
+   "vat_rate": {
+    "value": "20",
+    "quote": "Taxe sur la valeur ajoutée à 20 %"
+   },
+   "vat_amount": {
+    "value": "231.70",
+    "quote": "231,70 €"
+   },
+   "total": {
+    "value": "1390.20",
+    "quote": "1 390,20 €"
+   },
+   "invoice_number": {
+    "value": "FA-2026-2266",
+    "quote": "FACTURE FA-2026-2266"
+   }
+  },
+  "05_facture_2.pdf": {
+   "doc_type": "invoice",
+   "is_copy": false,
+   "policy_number": {
+    "value": "POL-747708",
+    "quote": "POL-747708"
+   },
+   "document_date": {
+    "value": "2026-05-26",
+    "quote": "26 mai 2026"
+   },
+   "line_items": [
+    {
+     "label": "Mise en sécurité provisoire",
+     "amount": "129.00"
+    },
+    {
+     "label": "Dépose du vitrage endommagé",
+     "amount": "136.00"
+    },
+    {
+     "label": "Pose et calfeutrement",
+     "amount": "210.50"
+    },
+    {
+     "label": "Réglage de la menuiserie",
+     "amount": "163.00"
+    },
+    {
+     "label": "Fourniture du double vitrage",
+     "amount": "520.00"
+    }
+   ],
+   "subtotal": {
+    "value": "1158.50",
+    "quote": "1 158,50 €"
+   },
+   "vat_rate": {
+    "value": "20",
+    "quote": "Taxe sur la valeur ajoutée à 20 %"
+   },
+   "vat_amount": {
+    "value": "231.70",
+    "quote": "231,70 €"
+   },
+   "total": {
+    "value": "1390.20",
+    "quote": "1 390,20 €"
+   },
+   "invoice_number": {
+    "value": "FA-2026-2266",
+    "quote": "FACTURE FA-2026-2266"
+   }
+  }
+ }
+}

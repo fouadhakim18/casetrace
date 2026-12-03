@@ -1,13 +1,99 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CaseTrace · Evidence workspace</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CaseTrace</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
 <body>
-<aside class="sidebar"><a class="brand" href="/">◈ <span>CaseTrace<small>EVIDENCE WORKSPACE</small></span></a><div class="sidebar-label">YOUR DOSSIERS <button id="new-case" class="icon" title="Create case">+</button></div><nav id="cases" aria-label="Case selection"></nav><button id="seed" class="secondary">Load synthetic cases</button><div class="sidebar-bottom"><span class="dot"></span> Local research prototype<p>Investigate documents.<br>Keep the evidence in view.</p><a href="/openapi.json" target="_blank" rel="noreferrer">API schema ↗</a></div></aside>
-<main><header><div><div class="eyebrow">DOCUMENT INTELLIGENCE / AGENTIC RAG</div><h1 id="case-title">Your evidence, connected.</h1><p id="case-subtitle">A traceable investigation from source documents to human review.</p></div><span id="connection" class="badge">Checking model…</span></header>
-<div id="notice" role="status" class="notice" hidden></div>
-<section class="stats"><div><span>DOCUMENTS</span><strong id="stat-docs">—</strong><small>Page-preserving extraction</small></div><div><span>WORKFLOW</span><strong id="stat-status">Ready</strong><small>Investigator → verifier → you</small></div><div><span>MODEL CALLS</span><strong id="stat-calls">—</strong><small id="stat-tokens">Usage recorded per run</small></div><div><span>QUOTE CHECKS</span><strong id="stat-quotes">—</strong><small>Source match ≠ claim validity</small></div></section>
-<section class="composer panel"><div class="section-heading"><h2>Start an investigation</h2><span class="badge neutral">Bounded tool use · one revision</span></div><label for="objective">What should the agents check?</label><textarea id="objective" rows="2">Check incident dates, invoice arithmetic, repeated invoice references and missing required evidence. Distinguish benign copies from unexplained inconsistencies. Cite exact source passages.</textarea><div class="run-controls"><select id="mode" aria-label="Investigation mode"><option value="agents">Two-agent investigation</option><option value="baseline">Single-pass RAG baseline</option><option value="offline">Offline template demo · no AI</option></select><label class="consent"><input type="checkbox" id="consent"> Allow document excerpts to reach the configured model</label><button id="start" class="primary">Investigate <span>↗</span></button><button id="cancel" class="secondary" hidden>Cancel</button></div><p class="hint" id="model-info"></p></section>
-<div class="workspace"><section class="results panel"><div class="tabs" role="tablist"><button class="active" data-tab="findings">Findings</button><button data-tab="activity">Agent activity</button><button data-tab="evaluation">Evaluation</button></div><div id="findings" class="tab-content"><div class="empty"><div class="empty-icon">⌕</div><h2>Evidence before conclusions.</h2><p>Select a dossier and start an investigation.<br>Every finding links back to the source.</p></div></div><div id="activity" class="tab-content" hidden></div><div id="evaluation" class="tab-content" hidden></div><div id="review-panel" hidden><h3>Human review</h3><p class="hint">Your assessment of the report, not an insurance decision.</p><select id="review-status" aria-label="Human review status"><option value="unreviewed">Not reviewed</option><option value="accepted">Report accepted</option><option value="needs_followup">Needs follow-up</option><option value="rejected">Report rejected</option></select><textarea id="review-note" rows="2" placeholder="Explain your assessment or the next evidence to request." aria-label="Review note"></textarea><button id="save-review" class="secondary">Save review</button><div id="exports"></div></div></section>
-<aside class="sources panel"><div class="section-heading"><h2>Source documents</h2><span class="badge neutral">LOCAL</span></div><div id="documents"><p class="hint">Upload PDFs or use the synthetic demonstration cases.</p></div><div id="source-view" hidden><div class="source-heading"><h3 id="source-name"></h3><button id="close-source" class="icon" aria-label="Close source">×</button></div><div class="source-tools"><select id="source-page" aria-label="Source page"></select><a id="download-source" href="#">Download source ↓</a></div><pre id="source-text"></pre></div><div class="history"><h3>Investigation history</h3><div id="history"></div></div></aside></div>
-<footer>CaseTrace / MAROC Abdelhakim Fouad <span>Decision support only. No fraud determination or automatic claim decisions.</span></footer></main>
-<dialog id="upload-dialog"><form id="upload-form"><div class="section-heading"><h2>Create a dossier</h2><button id="close-upload" type="button" class="icon" aria-label="Close">×</button></div><label for="title">Case name</label><input id="title" name="title" required minlength="3" maxlength="100" placeholder="e.g. Workshop water damage"><label for="files">Source documents</label><input id="files" name="files" type="file" multiple required accept=".pdf,.txt,.md,.csv,.eml"><p class="hint">Up to 12 files, 5 MB each. Text-based PDFs only; scanned images need OCR first. Files are stored locally. Model access requires your separate confirmation.</p><button class="primary" type="submit">Create case</button></form></dialog>
-</body></html>
+<header class="topbar">
+  <a class="brand" href="/">CaseTrace</a>
+  <nav aria-label="Views">
+    <button data-view="investigate" class="active">Investigate</button>
+    <button data-view="compare">Compare methods</button>
+    <button data-view="benchmark">Benchmark</button>
+  </nav>
+  <span id="model" class="model">Checking model…</span>
+</header>
+<div id="notice" class="notice" role="status" hidden></div>
+
+<main id="investigate" class="view workbench">
+  <aside class="rail" aria-label="Dossiers">
+    <h2>Dossiers</h2>
+    <div id="cases" class="cases"></div>
+    <p id="no-cases" class="hint">No dossier yet. Load the sample dossiers to see CaseTrace work, or add your own documents.</p>
+    <button id="seed" class="button">Load sample dossiers</button>
+    <button id="new-case" class="button quiet">Add your own documents</button>
+  </aside>
+
+  <section class="desk">
+    <div id="empty" class="empty">
+      <h1>Check a claim dossier against its own documents</h1>
+      <p>CaseTrace reads every document of a dossier, compares dates, amounts and references, and shows each problem next to the exact passage it comes from. A person makes the final call.</p>
+    </div>
+    <div id="case-panel" hidden>
+      <h1 id="case-title"></h1>
+      <p id="case-meta" class="meta"></p>
+      <form id="run-form" class="runbar">
+        <label class="grow">Method
+          <select id="mode"></select>
+        </label>
+        <button id="start" class="button primary" type="submit">Investigate</button>
+        <button id="cancel" class="button" type="button" hidden>Cancel</button>
+        <p id="mode-help" class="hint wide"></p>
+        <label id="consent-row" class="check wide"><input type="checkbox" id="consent"> Send the text of these documents to the configured model</label>
+        <details class="wide"><summary>What to check</summary><textarea id="objective" rows="3"></textarea></details>
+      </form>
+      <div class="history"><label>Run <select id="history"></select></label><span id="run-stats" class="meta"></span></div>
+      <div class="tabs" role="tablist">
+        <button data-tab="findings" class="active">Findings</button>
+        <button data-tab="steps">Steps</button>
+        <button data-tab="facts">Extracted facts</button>
+        <button data-tab="truth" id="truth-tab">Expected answer</button>
+      </div>
+      <div id="findings" class="tab"></div>
+      <div id="steps" class="tab" hidden></div>
+      <div id="facts" class="tab" hidden></div>
+      <div id="truth" class="tab" hidden></div>
+    </div>
+  </section>
+
+  <section class="reader" aria-label="Source document">
+    <div id="doc-tabs" class="doc-tabs"></div>
+    <div id="reader-bar" class="reader-bar" hidden>
+      <label>Page <select id="page"></select></label>
+      <a id="download" class="link">Download</a>
+    </div>
+    <div id="page-wrap" class="page-wrap">
+      <p class="hint pad">Pick a dossier, then click a quoted passage to see it marked on the page.</p>
+    </div>
+  </section>
+</main>
+
+<main id="compare" class="view page" hidden>
+  <h1>Same dossier, every method</h1>
+  <p class="lede">Each column is the latest finished run of one method on the selected dossier. Sample dossiers come with the list of problems that were planted in them, so a miss or a false alarm is visible at a glance.</p>
+  <div id="compare-body"></div>
+</main>
+
+<main id="benchmark" class="view page" hidden>
+  <h1>Measured results</h1>
+  <p class="lede" id="bench-lede"></p>
+  <div id="bench-body"></div>
+</main>
+
+<dialog id="upload">
+  <form id="upload-form" method="dialog">
+    <h2>Add your own documents</h2>
+    <label>Dossier name<input id="upload-title" required minlength="3" maxlength="100"></label>
+    <label>Documents (PDF with text, TXT, MD, CSV, EML; up to 12)<input id="upload-files" type="file" multiple required accept=".pdf,.txt,.md,.csv,.eml"></label>
+    <p class="hint">Files stay on this computer. Text is sent to a model only when you start an investigation and tick the box.</p>
+    <div class="row"><button class="button primary" value="ok">Create dossier</button><button class="button" value="cancel" formnovalidate>Close</button></div>
+  </form>
+</dialog>
+<div id="tip" class="tip" hidden></div>
+</body>
+</html>

@@ -1,8 +1,12 @@
+"""Document parsing, exact-quote validation, page rendering and quote location."""
 import hashlib
 import io
 import re
 from pathlib import Path
+
+import pypdfium2 as pdfium
 from pypdf import PdfReader
+
 from .store import uid
 
 MAX_FILE_BYTES = 5 * 1024 * 1024
@@ -48,3 +52,49 @@ def validate_citations(report, documents):
             elif normalise(cite['quote']) not in normalise(page['text']): errors.append('Quoted text is not present on the cited page.')
         checks.append({'index': i, 'valid': not errors, 'errors': errors})
     return checks
+
+
+# --------------------------------------------------------------------------- visual evidence
+
+def render_page(pdf_bytes, number, scale=1.7):
+    """PNG image of one PDF page."""
+    pdf = pdfium.PdfDocument(pdf_bytes)
+    try:
+        if not 1 <= number <= len(pdf):
+            raise ValueError('Unknown page.')
+        image = pdf[number - 1].render(scale=scale).to_pil()
+        stream = io.BytesIO()
+        image.save(stream, format='PNG', optimize=True)
+        return stream.getvalue()
+    finally:
+        pdf.close()
+
+
+def locate_quote(pdf_bytes, number, quote):
+    """Rectangles covering ``quote`` on a PDF page, as fractions of the page (x0, y0, x1, y1; origin top-left).
+
+    Matching ignores all whitespace and letter case, because PDF text extraction breaks
+    lines and table cells differently from the text the model was shown.
+    """
+    pdf = pdfium.PdfDocument(pdf_bytes)
+    try:
+        if not 1 <= number <= len(pdf):
+            raise ValueError('Unknown page.')
+        page = pdf[number - 1]
+        width, height = page.get_size()
+        textpage = page.get_textpage()
+        text = textpage.get_text_range()
+        kept = [(i, ch.casefold()) for i, ch in enumerate(text) if not ch.isspace()]
+        squeezed = ''.join(ch for _, ch in kept)
+        needle = ''.join(quote.split()).casefold()
+        start = squeezed.find(needle) if needle else -1
+        if start < 0:
+            return []
+        first, last = kept[start][0], kept[start + len(needle) - 1][0]
+        rects = []
+        for i in range(textpage.count_rects(first, last - first + 1)):
+            left, bottom, right, top = textpage.get_rect(i)
+            rects.append([round(left / width, 4), round(1 - top / height, 4), round(right / width, 4), round(1 - bottom / height, 4)])
+        return rects
+    finally:
+        pdf.close()

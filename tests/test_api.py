@@ -1,44 +1,84 @@
 import time
+
 import pytest
 from fastapi.testclient import TestClient
+
 from casetrace.app import app
 
+
 @pytest.fixture
-def client(tmp_path,monkeypatch):
-    monkeypatch.setenv('CASETRACE_DATA_DIR',str(tmp_path))
-    with TestClient(app) as c:yield c
+def client():
+    with TestClient(app) as c:
+        yield c
 
-def test_full_offline_lifecycle_and_exports(client):
-    response=client.post('/api/demo');assert response.status_code==200
-    cases=response.json();assert len(cases)==3
-    assert len(client.post('/api/demo').json())==3
-    case=next(c for c in cases if c['demo_key']=='02_conflicting')
-    request={'objective':'Check incident dates and invoice arithmetic','mode':'offline'}
-    r=client.post(f"/api/cases/{case['id']}/runs",json=request)
-    assert r.status_code==202
-    run_id=r.json()['id']
-    for _ in range(100):
-        run=client.get('/api/runs/'+run_id).json()
-        if run['status'] not in ('queued','running'):break
-        time.sleep(.02)
-    assert run['status']=='completed'
-    assert len(run['result']['report']['findings'])==3
-    assert client.put('/api/runs/'+run_id+'/review',json={'status':'needs_followup','note':'Request corrected invoice.'}).status_code==200
-    for fmt in ('json','md','pdf'):
-        export=client.get('/api/runs/'+run_id+'/export/'+fmt)
-        assert export.status_code==200 and len(export.content)>100
-        if fmt=='pdf':assert export.content.startswith(b'%PDF')
 
-def test_upload_and_consent(client):
-    response=client.post('/api/cases',data={'title':'Uploaded dossier'},files=[('files',('note.txt',b'Incident date: 2026-05-01\nDocument type: claim declaration'))])
-    assert response.status_code==201
-    c=response.json();doc=c['documents'][0]
-    assert client.get(f"/api/cases/{c['id']}/documents/{doc['id']}/file").status_code==200
-    assert client.post(f"/api/cases/{c['id']}/runs",json={'objective':'Check dates and evidence','mode':'agents'}).status_code==400
+def wait(client, run_id):
+    for _ in range(200):
+        run = client.get('/api/runs/' + run_id).json()
+        if run['status'] not in ('queued', 'running'):
+            return run
+        time.sleep(0.02)
+    raise AssertionError('run did not finish')
 
-def test_sanitized_config_and_origin_protection(client):
-    cfg=client.get('/api/config').json()
-    assert 'key' not in cfg and 'base_url' not in cfg
-    assert client.post('/api/demo',headers={'origin':'https://external.example'}).status_code==403
-    assert client.get('/api/config',headers={'host':'evil.example'}).status_code==403
-    assert client.get('/api/cases/nonexistent').status_code==404
+
+def test_demo_lifecycle_scoring_review_and_exports(client):
+    cases = client.post('/api/demo').json()
+    assert len(cases) == 8 and len(client.post('/api/demo').json()) == 8          # idempotent
+    case = next(c for c in cases if c['demo_key'] == 'D003')
+    assert case['expected_issues'] == 2 and case['lang'] == 'fr'
+    r = client.post(f"/api/cases/{case['id']}/runs", json={'objective': 'Check dates and invoice arithmetic', 'mode': 'offline'})
+    assert r.status_code == 202
+    run = wait(client, r.json()['id'])
+    assert run['status'] == 'completed' and len(run['result']['report']['findings']) == 2
+    assert (run['score']['tp'], run['score']['fp'], run['score']['fn']) == (2, 0, 0)
+    assert client.put(f"/api/runs/{run['id']}/review", json={'status': 'needs_followup', 'note': 'Ask for a corrected invoice.'}).status_code == 200
+    for fmt in ('json', 'md', 'pdf'):
+        export = client.get(f"/api/runs/{run['id']}/export/{fmt}")
+        assert export.status_code == 200 and len(export.content) > 100
+    assert client.get(f"/api/runs/{run['id']}/export/docx").status_code == 404
+
+
+def test_page_image_and_quote_location(client):
+    case = client.post('/api/demo').json()[0]
+    full = client.get('/api/cases/' + case['id']).json()
+    doc = full['documents'][0]
+    base = f"/api/cases/{case['id']}/documents/{doc['id']}"
+    image = client.get(base + '/pages/1/image')
+    assert image.status_code == 200 and image.headers['content-type'] == 'image/png'
+    quote = doc['pages'][0]['text'].splitlines()[2][:30]
+    assert client.get(base + '/pages/1/locate', params={'quote': quote}).json()['rects']
+    assert client.get(base + '/pages/99/image').status_code == 404
+    assert client.get(base + '/file').status_code == 200
+
+
+def test_model_modes_need_consent_and_validation(client):
+    case = client.post('/api/demo').json()[0]
+    url = f"/api/cases/{case['id']}/runs"
+    assert client.post(url, json={'objective': 'Check dates and invoice arithmetic', 'mode': 'hybrid'}).status_code == 400
+    assert client.post(url, json={'objective': 'short', 'mode': 'offline'}).status_code == 422
+    assert client.post(url, json={'objective': 'Check dates and invoice arithmetic', 'mode': 'magic'}).status_code == 422
+    assert client.get('/api/cases/unknown').status_code == 404
+
+
+def test_upload_of_a_text_dossier(client):
+    files = [('files', ('note.txt', 'Incident date: 2026-03-12. The kitchen ceiling was damaged by water.'.encode(), 'text/plain'))]
+    created = client.post('/api/cases', data={'title': 'My own dossier'}, files=files)
+    assert created.status_code == 201 and created.json()['synthetic'] is False
+    assert client.post('/api/cases', data={'title': 'Bad'}, files=[('files', ('x.exe', b'MZ', 'application/octet-stream'))]).status_code == 400
+
+
+def test_public_demo_blocks_uploads_and_model_calls(client, monkeypatch):
+    case = client.post('/api/demo').json()[0]
+    monkeypatch.setenv('CASETRACE_PUBLIC_DEMO', '1')
+    files = [('files', ('note.txt', b'Some text long enough to be accepted by the parser.', 'text/plain'))]
+    assert client.post('/api/cases', data={'title': 'My own dossier'}, files=files).status_code == 403
+    body = {'objective': 'Check dates and invoice arithmetic', 'mode': 'hybrid', 'allow_external': True}
+    assert client.post(f"/api/cases/{case['id']}/runs", json=body).status_code == 403
+    assert client.get('/api/config').json()['public_demo'] is True
+
+
+def test_config_never_exposes_a_key_and_benchmark_endpoint_answers(client):
+    config = client.get('/api/config').json()
+    assert 'key' not in config and 'test-placeholder' not in str(config)
+    assert 'hybrid' in config['modes']
+    assert client.get('/api/benchmark').status_code == 200

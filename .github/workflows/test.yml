@@ -1,4 +1,4 @@
-name: Python tests
+name: Tests and no-model benchmark
 on: [push, pull_request]
 jobs:
   test:
@@ -10,4 +10,5 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: python scripts/test.py
-      - run: python scripts/evaluate.py
+      - run: python scripts/generate_benchmark.py
+      - run: python scripts/evaluate.py --split test

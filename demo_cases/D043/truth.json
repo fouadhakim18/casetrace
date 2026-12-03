@@ -1,0 +1,221 @@
+{
+ "id": "D043",
+ "index": 43,
+ "split": "test",
+ "lang": "en",
+ "scenario": "glass",
+ "template": "unseen",
+ "title": "Glass breakage · Élise Moreau · SIN-2026-18081",
+ "documents": [
+  "01_declaration.pdf",
+  "02_expert_report.pdf",
+  "03_estimate.pdf",
+  "04_invoice.pdf",
+  "05_acknowledgement_email.pdf"
+ ],
+ "anomalies": [
+  {
+   "kind": "arithmetic",
+   "subtype": "vat",
+   "documents": [
+    "03_estimate.pdf"
+   ],
+   "description": "The vat of the estimate is off by 299.00 EUR."
+  },
+  {
+   "kind": "timeline",
+   "subtype": "inspection_before_incident",
+   "documents": [
+    "02_expert_report.pdf"
+   ],
+   "description": "The expert visit is dated 2026-05-26, before the incident (2026-06-10)."
+  },
+  {
+   "kind": "contradiction",
+   "subtype": "claimed_amount",
+   "documents": [
+    "01_declaration.pdf",
+    "04_invoice.pdf"
+   ],
+   "description": "The declaration claims 1901.25 EUR while the invoice total is 1521.00 EUR."
+  }
+ ],
+ "traps": [
+  "name_abbreviation"
+ ],
+ "retrieval_queries": [
+  {
+   "query": "incident date stated by the policyholder and amount claimed",
+   "expected_file": "01_declaration.pdf"
+  },
+  {
+   "query": "date of the expert visit and on-site observations",
+   "expected_file": "02_expert_report.pdf"
+  },
+  {
+   "query": "total amount of the repair estimate and validity period",
+   "expected_file": "03_estimate.pdf"
+  },
+  {
+   "query": "invoice number, total including VAT and payment due date",
+   "expected_file": "04_invoice.pdf"
+  }
+ ],
+ "oracle_facts": {
+  "01_declaration.pdf": {
+   "doc_type": "declaration",
+   "policy_number": {
+    "value": "POL-199691",
+    "quote": "POL-199691"
+   },
+   "incident_date": {
+    "value": "2026-06-10",
+    "quote": "10 June 2026"
+   },
+   "document_date": {
+    "value": "2026-06-11",
+    "quote": "11 June 2026"
+   },
+   "claimed_amount": {
+    "value": "1901.25",
+    "quote": "€1,901.25"
+   },
+   "incident_location": {
+    "value": "on the ground-floor shopfront",
+    "quote": "on the ground-floor shopfront"
+   },
+   "required_documents": [
+    {
+     "value": "estimate",
+     "quote": "contractor's quotation"
+    },
+    {
+     "value": "invoice",
+     "quote": "paid invoice"
+    },
+    {
+     "value": "expert_report",
+     "quote": "loss adjuster's report"
+    }
+   ]
+  },
+  "02_expert_report.pdf": {
+   "doc_type": "expert_report",
+   "policy_number": {
+    "value": "POL-199691",
+    "quote": "POL-199691"
+   },
+   "incident_date": {
+    "value": "2026-06-10",
+    "quote": "10 June 2026"
+   },
+   "inspection_date": {
+    "value": "2026-05-26",
+    "quote": "26 May 2026"
+   },
+   "document_date": {
+    "value": "2026-06-12",
+    "quote": "12 June 2026"
+   },
+   "incident_location": {
+    "value": "on the ground-floor shopfront",
+    "quote": "on the ground-floor shopfront"
+   }
+  },
+  "03_estimate.pdf": {
+   "doc_type": "estimate",
+   "is_copy": false,
+   "policy_number": {
+    "value": "POL-199691",
+    "quote": "POL-199691"
+   },
+   "document_date": {
+    "value": "2026-06-22",
+    "quote": "2026-06-22"
+   },
+   "line_items": [
+    {
+     "label": "Supply of double glazing",
+     "amount": "1011.00"
+    },
+    {
+     "label": "Temporary safety closure",
+     "amount": "120.00"
+    },
+    {
+     "label": "Joinery adjustment",
+     "amount": "136.50"
+    }
+   ],
+   "subtotal": {
+    "value": "1267.50",
+    "quote": "1267.50 EUR"
+   },
+   "vat_rate": {
+    "value": "20",
+    "quote": "Value added tax at 20%"
+   },
+   "vat_amount": {
+    "value": "552.50",
+    "quote": "552.50 EUR"
+   },
+   "total": {
+    "value": "1820.00",
+    "quote": "1820.00 EUR"
+   }
+  },
+  "04_invoice.pdf": {
+   "doc_type": "invoice",
+   "is_copy": false,
+   "policy_number": {
+    "value": "POL-199691",
+    "quote": "POL-199691"
+   },
+   "document_date": {
+    "value": "2026-07-10",
+    "quote": "2026-07-10"
+   },
+   "line_items": [
+    {
+     "label": "Supply of double glazing",
+     "amount": "1011.00"
+    },
+    {
+     "label": "Temporary safety closure",
+     "amount": "120.00"
+    },
+    {
+     "label": "Joinery adjustment",
+     "amount": "136.50"
+    }
+   ],
+   "subtotal": {
+    "value": "1267.50",
+    "quote": "1267.50 EUR"
+   },
+   "vat_rate": {
+    "value": "20",
+    "quote": "Value added tax at 20%"
+   },
+   "vat_amount": {
+    "value": "253.50",
+    "quote": "253.50 EUR"
+   },
+   "total": {
+    "value": "1521.00",
+    "quote": "1521.00 EUR"
+   },
+   "invoice_number": {
+    "value": "FA-2026-2513",
+    "quote": "INVOICE FA-2026-2513"
+   }
+  },
+  "05_acknowledgement_email.pdf": {
+   "doc_type": "other",
+   "document_date": {
+    "value": "2026-06-13",
+    "quote": "2026-06-13"
+   }
+  }
+ }
+}

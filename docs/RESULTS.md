@@ -1,32 +1,60 @@
-# Recorded results
+# Measured results
 
-Generated from `artifacts/evaluation.json` (2026-10-09T19:18:31.284887+00:00).
+Generated from `artifacts/benchmark.json` (2026-11-16T09:02 UTC). Every number is copied from that file.
 
-This is a development-used, synthetic smoke benchmark with one current attempt per condition. It does not establish general agent superiority. Older available development attempts remain in the raw JSON.
+Benchmark: 200 synthetic dossiers (seed 2026); 40 development, 160 held-out test. All tables use the held-out test split unless stated.
 
-| Case | Mode | Status | Matched / extra / missed categories | Quote-valid findings | Calls | Chat tokens | Seconds |
-|---|---|---|---|---|---:|---:|---:|
-| 01_consistent | agents | completed | 0 / 0 / 0 | 3 / 3 | 3 | 6289 | 6.73 |
-| 01_consistent | baseline | completed | 0 / 0 / 0 | 3 / 3 | 1 | 1906 | 3.8 |
-| 01_consistent | offline | completed | 0 / 0 / 0 | 0 / 0 | 0 | 0 | 0.0 |
-| 02_conflicting | agents | failed | — / — / — | — / — | — | — | 0.9 |
-| 02_conflicting | baseline | completed | 3 / 0 / 0 | 4 / 4 | 1 | 2388 | 4.97 |
-| 02_conflicting | offline | completed | 3 / 0 / 0 | 3 / 3 | 0 | 0 | 0.0 |
-| 03_incomplete | baseline | failed | — / — / — | — / — | — | — | 0.7 |
-| 03_incomplete | offline | completed | 1 / 0 / 0 | 1 / 1 | 0 | 0 | 0.0 |
+## Overall
 
-## Recorded failures
+| Model | Method | Dossiers | Failed | Precision | Recall | F1 | F1 95% interval | Fully right | Clean dossiers with a false alarm | Quotes found | Calls | Tokens |
+|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|
+| no-model | Rules only (regex, no model) | 160 | 0 | 0.981 | 0.549 | 0.704 | 0.62 to 0.78 | 66.2% | 2.1% | 100.0% | 0.0 | 0 |
+| no-model | Perfect extraction + code checks (label check) | 160 | 0 | 1.000 | 1.000 | 1.000 | 1.00 to 1.00 | 100.0% | 0.0% | 100.0% | 0.0 | 0 |
+| openai_gpt-oss-120b | Hybrid | 22 | 0 | 0.950 | 1.000 | 0.974 | 0.93 to 1.00 | 95.5% | 0.0% | 100.0% | 2.18 | 8609 |
+| openai_gpt-oss-120b | Single-pass RAG | 34 | 0 | 0.719 | 0.719 | 0.719 | 0.60 to 0.84 | 61.8% | 15.4% | 100.0% | 1.0 | 3493 |
 
-- 02_conflicting/agents: Provider quota/rate limit reached (HTTP 429). Wait or check your free quota. Billing was not changed.
-- 03_incomplete/baseline: Provider quota/rate limit reached (HTTP 429). Wait or check your free quota. Billing was not changed.
+The "label check" row feeds the generator's own facts to the code checks. It is not a method; it verifies that the answer key and the checks agree.
 
-Retrieval Recall@3: 1.0 on 8 queries.
+## Familiar wording against unseen wording (F1)
 
-A denominator of zero means no findings, not proof of perfect accuracy. Quote-valid means that listed quotes match source text, not that every interpretation is correct. Category scoring excludes supported-only findings.
+| Model | Method | Wording also in dev | Wording only in test |
+|---|---|---:|---:|
+| no-model | Rules only (regex, no model) | 0.976 (n=86) | 0.000 (n=74) |
+| openai_gpt-oss-120b | Hybrid | 0.947 (n=9) | 1.000 (n=13) |
+| openai_gpt-oss-120b | Single-pass RAG | 0.706 (n=15) | 0.733 (n=19) |
 
-The clean dossier illustrates an audit/cost tradeoff: a verifier can confirm the same answer as a single-pass baseline while consuming more calls and tokens. This project does not claim a demonstrated accuracy gain.
+## Recall by kind of problem
 
-Execution scope: Python unit/API tests and real Gemini calls were executed. Docker, remote GitHub Actions, local Ollama and public hosting have not been validated. Browser verification status is recorded separately in `artifacts/verification.json`.
+| Model | Method | contradiction | arithmetic | duplicate | missing_information | timeline |
+|---|---|---:|---:|---:|---:|---:|
+| no-model | Rules only (regex, no model) | 0.44 (n=32) | 0.54 (n=46) | 0.58 (n=48) | 0.62 (n=26) | 0.56 (n=32) |
+| openai_gpt-oss-120b | Hybrid | 1.00 (n=3) | 1.00 (n=5) | 1.00 (n=2) | 1.00 (n=3) | 1.00 (n=6) |
+| openai_gpt-oss-120b | Single-pass RAG | 1.00 (n=4) | 0.58 (n=12) | 0.75 (n=4) | 0.25 (n=4) | 1.00 (n=8) |
 
-Free-tier quota errors during development were retained where available. Calls are not silently replaced by offline outputs.
-The agent experiment on 03_incomplete was not attempted after the quota stop. An older successful 02_conflicting agent run is retained in development_history and explicitly labelled historical in the recorded demo; it is not substituted for the failed current attempt in the table.
+## False positives per dossier, by harmless look-alike present
+
+| Model | Method | invoice_discount | labelled_copy | name_abbreviation | no_trap | vat_rounding |
+|---|---|---:|---:|---:|---:|---:|
+| no-model | Rules only (regex, no model) | 0.031 | 0.0 | 0.0 | 0.019 | 0.0 |
+| openai_gpt-oss-120b | Hybrid | 0.0 | 0.0 | 0.0 | 0.0 | 0.25 |
+| openai_gpt-oss-120b | Single-pass RAG | 0.25 | 0.182 | 0.5 | 0.167 | 0.5 |
+
+## Retrieval (document-level, test split)
+
+| Ranker | Queries | Recall@1 | Recall@3 | MRR |
+|---|---:|---:|---:|---:|
+| fusion | 614 | 0.513 | 0.967 | 0.736 |
+| bm25 | 614 | 0.627 | 0.989 | 0.802 |
+| lexical | 614 | 0.459 | 0.925 | 0.694 |
+
+## Protocol
+
+- **objective**: Check the dossier for contradictions between documents, arithmetic errors, duplicate invoices, announced attachments that are missing and impossible chronologies. Cite exact source passages.
+- **matching**: A finding matches a labelled anomaly when kind is equal and it cites one of the documents involved (kind only for missing_information). One-to-one matching; unmatched findings are false positives.
+- **splits**: dev = dossiers D000-D039 (prompts and rules were written against these). test = D040-D199, held out. Half of test uses wording family B, which never appears in dev.
+- **confidence**: 95% bootstrap interval over dossiers (1000 resamples) on micro-F1.
+
+## Figures
+
+![f1_by_method.png](f1_by_method.png)
+![cost_quality.png](cost_quality.png)

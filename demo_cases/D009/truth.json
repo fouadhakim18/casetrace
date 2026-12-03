@@ -1,0 +1,255 @@
+{
+ "id": "D009",
+ "index": 9,
+ "split": "dev",
+ "lang": "en",
+ "scenario": "burglary",
+ "template": "seen",
+ "title": "Burglary · Inès Fontaine · SIN-2026-87176",
+ "documents": [
+  "01_declaration.pdf",
+  "02_expert_report.pdf",
+  "03_estimate.pdf",
+  "04_invoice.pdf",
+  "05_invoice_copy.pdf",
+  "06_acknowledgement_email.pdf"
+ ],
+ "anomalies": [
+  {
+   "kind": "missing_information",
+   "subtype": "attachment",
+   "documents": [
+    "01_declaration.pdf"
+   ],
+   "description": "The declaration lists police_report as attached but the dossier does not contain it."
+  }
+ ],
+ "traps": [
+  "labelled_copy"
+ ],
+ "retrieval_queries": [
+  {
+   "query": "incident date stated by the policyholder and amount claimed",
+   "expected_file": "01_declaration.pdf"
+  },
+  {
+   "query": "date of the expert visit and on-site observations",
+   "expected_file": "02_expert_report.pdf"
+  },
+  {
+   "query": "total amount of the repair estimate and validity period",
+   "expected_file": "03_estimate.pdf"
+  },
+  {
+   "query": "invoice number, total including VAT and payment due date",
+   "expected_file": "04_invoice.pdf"
+  }
+ ],
+ "oracle_facts": {
+  "01_declaration.pdf": {
+   "doc_type": "declaration",
+   "policy_number": {
+    "value": "POL-376310",
+    "quote": "POL-376310"
+   },
+   "incident_date": {
+    "value": "2026-02-16",
+    "quote": "16 February 2026"
+   },
+   "document_date": {
+    "value": "2026-02-20",
+    "quote": "20 February 2026"
+   },
+   "claimed_amount": {
+    "value": "1158.00",
+    "quote": "1158.00 EUR"
+   },
+   "incident_location": {
+    "value": "at the front door",
+    "quote": "at the front door"
+   },
+   "required_documents": [
+    {
+     "value": "estimate",
+     "quote": "the repair estimate"
+    },
+    {
+     "value": "invoice",
+     "quote": "the invoice for the works"
+    },
+    {
+     "value": "expert_report",
+     "quote": "the expert report"
+    },
+    {
+     "value": "police_report",
+     "quote": "the police report"
+    }
+   ]
+  },
+  "02_expert_report.pdf": {
+   "doc_type": "expert_report",
+   "policy_number": {
+    "value": "POL-376310",
+    "quote": "POL-376310"
+   },
+   "incident_date": {
+    "value": "2026-02-16",
+    "quote": "2026-02-16"
+   },
+   "inspection_date": {
+    "value": "2026-02-22",
+    "quote": "2026-02-22"
+   },
+   "document_date": {
+    "value": "2026-02-24",
+    "quote": "2026-02-24"
+   },
+   "incident_location": {
+    "value": "at the front door",
+    "quote": "at the front door"
+   }
+  },
+  "03_estimate.pdf": {
+   "doc_type": "estimate",
+   "is_copy": false,
+   "policy_number": {
+    "value": "POL-376310",
+    "quote": "POL-376310"
+   },
+   "document_date": {
+    "value": "2026-02-25",
+    "quote": "25 February 2026"
+   },
+   "line_items": [
+    {
+     "label": "Glazing replacement",
+     "amount": "504.50"
+    },
+    {
+     "label": "Door frame repair",
+     "amount": "286.00"
+    },
+    {
+     "label": "Emergency temporary closure",
+     "amount": "174.50"
+    }
+   ],
+   "subtotal": {
+    "value": "965.00",
+    "quote": "€965.00"
+   },
+   "vat_rate": {
+    "value": "20",
+    "quote": "VAT (20%)"
+   },
+   "vat_amount": {
+    "value": "193.00",
+    "quote": "€193.00"
+   },
+   "total": {
+    "value": "1158.00",
+    "quote": "€1,158.00"
+   }
+  },
+  "04_invoice.pdf": {
+   "doc_type": "invoice",
+   "is_copy": false,
+   "policy_number": {
+    "value": "POL-376310",
+    "quote": "POL-376310"
+   },
+   "document_date": {
+    "value": "2026-03-17",
+    "quote": "2026-03-17"
+   },
+   "line_items": [
+    {
+     "label": "Glazing replacement",
+     "amount": "504.50"
+    },
+    {
+     "label": "Door frame repair",
+     "amount": "286.00"
+    },
+    {
+     "label": "Emergency temporary closure",
+     "amount": "174.50"
+    }
+   ],
+   "subtotal": {
+    "value": "965.00",
+    "quote": "€965.00"
+   },
+   "vat_rate": {
+    "value": "20",
+    "quote": "VAT (20%)"
+   },
+   "vat_amount": {
+    "value": "193.00",
+    "quote": "€193.00"
+   },
+   "total": {
+    "value": "1158.00",
+    "quote": "€1,158.00"
+   },
+   "invoice_number": {
+    "value": "FA-2026-8601",
+    "quote": "Invoice no. FA-2026-8601"
+   }
+  },
+  "05_invoice_copy.pdf": {
+   "doc_type": "invoice",
+   "is_copy": true,
+   "policy_number": {
+    "value": "POL-376310",
+    "quote": "POL-376310"
+   },
+   "document_date": {
+    "value": "2026-03-17",
+    "quote": "17 March 2026"
+   },
+   "line_items": [
+    {
+     "label": "Glazing replacement",
+     "amount": "504.50"
+    },
+    {
+     "label": "Door frame repair",
+     "amount": "286.00"
+    },
+    {
+     "label": "Emergency temporary closure",
+     "amount": "174.50"
+    }
+   ],
+   "subtotal": {
+    "value": "965.00",
+    "quote": "€965.00"
+   },
+   "vat_rate": {
+    "value": "20",
+    "quote": "VAT (20%)"
+   },
+   "vat_amount": {
+    "value": "193.00",
+    "quote": "€193.00"
+   },
+   "total": {
+    "value": "1158.00",
+    "quote": "€1,158.00"
+   },
+   "invoice_number": {
+    "value": "FA-2026-8601",
+    "quote": "Invoice no. FA-2026-8601"
+   }
+  },
+  "06_acknowledgement_email.pdf": {
+   "doc_type": "other",
+   "document_date": {
+    "value": "2026-02-22",
+    "quote": "February 22, 2026"
+   }
+  }
+ }
+}

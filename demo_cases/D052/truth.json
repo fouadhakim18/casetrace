@@ -1,0 +1,243 @@
+{
+ "id": "D052",
+ "index": 52,
+ "split": "test",
+ "lang": "fr",
+ "scenario": "glass",
+ "template": "unseen",
+ "title": "Bris de glace · Hugo Perrin · SIN-2026-19242",
+ "documents": [
+  "01_declaration.pdf",
+  "02_rapport_expertise.pdf",
+  "03_devis.pdf",
+  "04_facture.pdf",
+  "05_facture_copie.pdf",
+  "06_courriel_accuse_reception.pdf"
+ ],
+ "anomalies": [],
+ "traps": [
+  "labelled_copy",
+  "name_abbreviation"
+ ],
+ "retrieval_queries": [
+  {
+   "query": "date du sinistre déclarée par l'assuré et montant demandé",
+   "expected_file": "01_declaration.pdf"
+  },
+  {
+   "query": "date de la visite de l'expert et constatations sur place",
+   "expected_file": "02_rapport_expertise.pdf"
+  },
+  {
+   "query": "montant total du devis de réparation et durée de validité",
+   "expected_file": "03_devis.pdf"
+  },
+  {
+   "query": "numéro de facture, total TTC et date limite de règlement",
+   "expected_file": "04_facture.pdf"
+  }
+ ],
+ "oracle_facts": {
+  "01_declaration.pdf": {
+   "doc_type": "declaration",
+   "policy_number": {
+    "value": "POL-931996",
+    "quote": "POL-931996"
+   },
+   "incident_date": {
+    "value": "2026-07-04",
+    "quote": "04/07/2026"
+   },
+   "document_date": {
+    "value": "2026-07-08",
+    "quote": "08/07/2026"
+   },
+   "claimed_amount": {
+    "value": "801.90",
+    "quote": "801,90 €"
+   },
+   "incident_location": {
+    "value": "sur la vitrine du rez-de-chaussée",
+    "quote": "sur la vitrine du rez-de-chaussée"
+   },
+   "required_documents": [
+    {
+     "value": "estimate",
+     "quote": "devis de l'artisan"
+    },
+    {
+     "value": "invoice",
+     "quote": "facture acquittée"
+    },
+    {
+     "value": "expert_report",
+     "quote": "compte rendu de l'expert"
+    }
+   ]
+  },
+  "02_rapport_expertise.pdf": {
+   "doc_type": "expert_report",
+   "policy_number": {
+    "value": "POL-931996",
+    "quote": "POL-931996"
+   },
+   "incident_date": {
+    "value": "2026-07-04",
+    "quote": "4 juillet 2026"
+   },
+   "inspection_date": {
+    "value": "2026-07-10",
+    "quote": "10 juillet 2026"
+   },
+   "document_date": {
+    "value": "2026-07-12",
+    "quote": "12 juillet 2026"
+   },
+   "incident_location": {
+    "value": "sur la vitrine du rez-de-chaussée",
+    "quote": "sur la vitrine du rez-de-chaussée"
+   }
+  },
+  "03_devis.pdf": {
+   "doc_type": "estimate",
+   "is_copy": false,
+   "policy_number": {
+    "value": "POL-931996",
+    "quote": "POL-931996"
+   },
+   "document_date": {
+    "value": "2026-07-14",
+    "quote": "14 juillet 2026"
+   },
+   "line_items": [
+    {
+     "label": "Pose et calfeutrement",
+     "amount": "322.50"
+    },
+    {
+     "label": "Réglage de la menuiserie",
+     "amount": "184.00"
+    },
+    {
+     "label": "Mise en sécurité provisoire",
+     "amount": "222.50"
+    }
+   ],
+   "subtotal": {
+    "value": "729.00",
+    "quote": "729,00 €"
+   },
+   "vat_rate": {
+    "value": "10",
+    "quote": "Taxe sur la valeur ajoutée à 10 %"
+   },
+   "vat_amount": {
+    "value": "72.90",
+    "quote": "72,90 €"
+   },
+   "total": {
+    "value": "801.90",
+    "quote": "801,90 €"
+   }
+  },
+  "04_facture.pdf": {
+   "doc_type": "invoice",
+   "is_copy": false,
+   "policy_number": {
+    "value": "POL-931996",
+    "quote": "POL-931996"
+   },
+   "document_date": {
+    "value": "2026-07-26",
+    "quote": "26/07/2026"
+   },
+   "line_items": [
+    {
+     "label": "Pose et calfeutrement",
+     "amount": "322.50"
+    },
+    {
+     "label": "Réglage de la menuiserie",
+     "amount": "184.00"
+    },
+    {
+     "label": "Mise en sécurité provisoire",
+     "amount": "222.50"
+    }
+   ],
+   "subtotal": {
+    "value": "729.00",
+    "quote": "729,00 €"
+   },
+   "vat_rate": {
+    "value": "10",
+    "quote": "Taxe sur la valeur ajoutée à 10 %"
+   },
+   "vat_amount": {
+    "value": "72.90",
+    "quote": "72,90 €"
+   },
+   "total": {
+    "value": "801.90",
+    "quote": "801,90 €"
+   },
+   "invoice_number": {
+    "value": "FA-2026-5629",
+    "quote": "FACTURE FA-2026-5629"
+   }
+  },
+  "05_facture_copie.pdf": {
+   "doc_type": "invoice",
+   "is_copy": true,
+   "policy_number": {
+    "value": "POL-931996",
+    "quote": "POL-931996"
+   },
+   "document_date": {
+    "value": "2026-07-26",
+    "quote": "2026-07-26"
+   },
+   "line_items": [
+    {
+     "label": "Pose et calfeutrement",
+     "amount": "322.50"
+    },
+    {
+     "label": "Réglage de la menuiserie",
+     "amount": "184.00"
+    },
+    {
+     "label": "Mise en sécurité provisoire",
+     "amount": "222.50"
+    }
+   ],
+   "subtotal": {
+    "value": "729.00",
+    "quote": "729.00 EUR"
+   },
+   "vat_rate": {
+    "value": "10",
+    "quote": "Taxe sur la valeur ajoutée à 10 %"
+   },
+   "vat_amount": {
+    "value": "72.90",
+    "quote": "72.90 EUR"
+   },
+   "total": {
+    "value": "801.90",
+    "quote": "801.90 EUR"
+   },
+   "invoice_number": {
+    "value": "FA-2026-5629",
+    "quote": "FACTURE FA-2026-5629"
+   }
+  },
+  "06_courriel_accuse_reception.pdf": {
+   "doc_type": "other",
+   "document_date": {
+    "value": "2026-07-11",
+    "quote": "11/07/2026"
+   }
+  }
+ }
+}

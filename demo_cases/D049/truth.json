@@ -1,0 +1,168 @@
+{
+ "id": "D049",
+ "index": 49,
+ "split": "test",
+ "lang": "fr",
+ "scenario": "glass",
+ "template": "unseen",
+ "title": "Bris de glace · Nadia Benali · SIN-2026-69916",
+ "documents": [
+  "01_declaration.pdf",
+  "02_rapport_expertise.pdf",
+  "03_facture.pdf",
+  "04_courriel_accuse_reception.pdf"
+ ],
+ "anomalies": [
+  {
+   "kind": "contradiction",
+   "subtype": "incident_date",
+   "documents": [
+    "01_declaration.pdf",
+    "02_rapport_expertise.pdf"
+   ],
+   "description": "Declaration says the incident happened on 2026-06-08, the expert report says 2026-06-13."
+  },
+  {
+   "kind": "missing_information",
+   "subtype": "attachment",
+   "documents": [
+    "01_declaration.pdf"
+   ],
+   "description": "The declaration lists estimate as attached but the dossier does not contain it."
+  }
+ ],
+ "traps": [],
+ "retrieval_queries": [
+  {
+   "query": "date du sinistre déclarée par l'assuré et montant demandé",
+   "expected_file": "01_declaration.pdf"
+  },
+  {
+   "query": "date de la visite de l'expert et constatations sur place",
+   "expected_file": "02_rapport_expertise.pdf"
+  },
+  {
+   "query": "numéro de facture, total TTC et date limite de règlement",
+   "expected_file": "03_facture.pdf"
+  }
+ ],
+ "oracle_facts": {
+  "01_declaration.pdf": {
+   "doc_type": "declaration",
+   "policy_number": {
+    "value": "POL-479089",
+    "quote": "POL-479089"
+   },
+   "incident_date": {
+    "value": "2026-06-08",
+    "quote": "8 juin 2026"
+   },
+   "document_date": {
+    "value": "2026-06-11",
+    "quote": "11 juin 2026"
+   },
+   "claimed_amount": {
+    "value": "1093.20",
+    "quote": "1 093,20 €"
+   },
+   "incident_location": {
+    "value": "sur la fenêtre de la chambre",
+    "quote": "sur la fenêtre de la chambre"
+   },
+   "required_documents": [
+    {
+     "value": "estimate",
+     "quote": "devis de l'artisan"
+    },
+    {
+     "value": "invoice",
+     "quote": "facture acquittée"
+    },
+    {
+     "value": "expert_report",
+     "quote": "compte rendu de l'expert"
+    }
+   ]
+  },
+  "02_rapport_expertise.pdf": {
+   "doc_type": "expert_report",
+   "policy_number": {
+    "value": "POL-479089",
+    "quote": "POL-479089"
+   },
+   "incident_date": {
+    "value": "2026-06-13",
+    "quote": "13 juin 2026"
+   },
+   "inspection_date": {
+    "value": "2026-06-15",
+    "quote": "15 juin 2026"
+   },
+   "document_date": {
+    "value": "2026-06-17",
+    "quote": "17 juin 2026"
+   },
+   "incident_location": {
+    "value": "sur la fenêtre de la chambre",
+    "quote": "sur la fenêtre de la chambre"
+   }
+  },
+  "03_facture.pdf": {
+   "doc_type": "invoice",
+   "is_copy": false,
+   "policy_number": {
+    "value": "POL-479089",
+    "quote": "POL-479089"
+   },
+   "document_date": {
+    "value": "2026-07-09",
+    "quote": "9 juillet 2026"
+   },
+   "line_items": [
+    {
+     "label": "Mise en sécurité provisoire",
+     "amount": "156.00"
+    },
+    {
+     "label": "Pose et calfeutrement",
+     "amount": "362.00"
+    },
+    {
+     "label": "Réglage de la menuiserie",
+     "amount": "189.50"
+    },
+    {
+     "label": "Dépose du vitrage endommagé",
+     "amount": "203.50"
+    }
+   ],
+   "subtotal": {
+    "value": "911.00",
+    "quote": "911.00 EUR"
+   },
+   "vat_rate": {
+    "value": "20",
+    "quote": "Taxe sur la valeur ajoutée à 20 %"
+   },
+   "vat_amount": {
+    "value": "182.20",
+    "quote": "182.20 EUR"
+   },
+   "total": {
+    "value": "1093.20",
+    "quote": "1093.20 EUR"
+   },
+   "invoice_number": {
+    "value": "FA-2026-7119",
+    "quote": "FACTURE FA-2026-7119"
+   }
+  },
+  "04_courriel_accuse_reception.pdf": {
+   "doc_type": "other",
+   "document_date": {
+    "value": "2026-06-12",
+    "quote": "12/06/2026"
+   }
+  }
+ }
+}
